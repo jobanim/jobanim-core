@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Recruteur — Dépôt d’offres</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0f19" />
+  <style>
+    :root{
+      --bg:#0b0f19; --panel:#101626; --ink:#e5e7eb; --muted:#9aa4b2;
+      --line:#1e2639; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+    .header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .title{font-weight:900;margin:0 0 6px}
+    .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .col{flex:1 1 360px;min-width:280px}
+    .small{font-size:12px}
+    .line{height:1px;background:var(--line);margin:10px 0}
+    .muted{color:var(--muted)}
+    .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#0e1a2f;color:#d5dcef;font-weight:800}
+    .space{height:12px}
+
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    input[type="text"],input[type="number"],input[type="date"],input[type="email"],select,textarea{
+      width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0d1322;color:var(--ink)
+    }
+    textarea{min-height:90px;resize:vertical}
+
+    .grid12{display:grid;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr))}
+    .c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}
+    @media (max-width:960px){.c8,.c6,.c5,.c4,.c3,.c2{grid-column:span 12}}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#1f2a44;color:#e5e7eb;font-weight:800;cursor:pointer}
+    .btn.primary{background:#2563eb;border-color:#1d4ed8}
+    .btn.ok{background:#22c55e;border-color:#16a34a;color:#0b0f19}
+    .btn.warn{background:#f59e0b;border-color:#b45309;color:#0b0f19}
+    .btn.ghost{background:transparent}
+    .btn[disabled]{opacity:.6;cursor:not-allowed}
+
+    .grid{display:grid;gap:12px}
+    @media (min-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (min-width:840px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media (min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+    @media (min-width:1180px){.grid{grid-template-columns:repeat(5,1fr)}}
+
+    .card{background:#0c1222;border:1px solid var(--line);border-radius:14px;padding:12px}
+    .card-offer{display:flex;flex-direction:column;gap:8px;min-height:360px}
+    .row-slim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+
+    .badge-online,.badge-pending{
+      display:inline-block;font-size:12px;background:#0e1a2f;border:1px solid var(--line);
+      padding:6px 10px;border-radius:999px;font-weight:900;align-self:center;text-align:center;max-width:100%
+    }
+    .badge-online{color:#9dd6b4}
+    .badge-pending{background:#2b1706;color:#fcd49b}
+
+    .slot-add{border:1px dashed var(--line);background:#0b0f19;border-radius:12px;display:flex;align-items:center;justify-content:center;min-height:200px}
+    .actions{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+    .logo-box{position:relative;height:72px;display:flex;align-items:center;justify-content:center;background:#0d1322;border-radius:8px;border:1px solid var(--line);overflow:hidden}
+    .logo-box img{max-height:70px;max-width:100%}
+    .apply-box{position:relative;border:1px solid var(--line);border-radius:8px;background:#0d1322;padding:10px}
+    .apply-text{white-space:pre-wrap;font-size:13px;line-height:1.35;color:#e5e7eb}
+
+    /* Floutage Premium — uniquement côté RECRUTEUR */
+    .premium-mask{position:absolute;inset:0;backdrop-filter:blur(2.5px);display:flex;align-items:center;justify-content:center}
+    .premium-mask::after{content:"Premium";font-weight:900;letter-spacing:.5px;font-size:12px;color:#cbd5e1;background:rgba(14,26,47,.75);border:1px solid var(--line);padding:4px 8px;border-radius:999px}
+
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0c1222;border:1px solid var(--line);color:#e5e7eb;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;z-index:20}
+    .upsell{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px;background:#0b0f19}
+    .upsell h4{margin:0 0 6px;font-size:14px}
+    /* Harmonise la nav comme sur page-offres */
+#site-nav a{
+  text-decoration:none;
+  padding:8px 10px;
+  border-radius:10px;
+  border:1px solid #1f2a44;
+  background:#0b1020;
+  color:#e6ebf3;
+  font-weight:800;
+}
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <div id="site-nav" style="
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+  padding:10px 14px;background:#0e152b;border-bottom:1px solid #1f2a44;color:#e6ebf3;
+  font:14px/1.2 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+  <div style="margin-left:0;font-size:12px;color:#9aa4b2;display:none">Jobanim</div>
+  <a href="/page-cvs.html" data-nav="cvs" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">CV’s</a>
+  <a href="/page-offres.html" data-nav="offres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">OFFRES</a>
+  <a href="/page-depot-cv.html" data-nav="moncv" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MON CV</a>
+  <a href="/page-depot-offre.html" data-nav="mesoffres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MES OFFRES</a>
+  <a href="/public/" class="menu-link">Notifications <span id="badge-notifs">0</span></a>
+</div>
+  <script>
+  (() => {
+    const nav = document.getElementById('site-nav');
+    const padTop = nav ? (nav.getBoundingClientRect().height + 8) : 60;
+    document.documentElement.style.scrollPaddingTop = padTop + 'px';
+    document.body.style.paddingTop = padTop + 'px';
+
+    const path = location.pathname.toLowerCase();
+    const mapping = [
+      { key: 'cvs',        test: p => p.includes('page-cvs') },
+      { key: 'mesoffres',  test: p => p.includes('page-depot-offre') || p.includes('page-postulants') },
+      { key: 'offres',     test: p => p.includes('page-offres') },
+      { key: 'moncv',      test: p => p.includes('page-depot-cv') || p.includes('page-telechargements') }
+    ];
+    const active = mapping.find(m=>m.test(path))?.key;
+    if(active){
+      const el = nav.querySelector(`[data-nav="${active}"]`);
+      if(el){ el.style.background='#2563eb'; el.style.borderColor='#1d4ed8'; el.style.color='#0b0f19'; }
+    }
+  })();
+  </script>
+  <!-- /NAV -->
+
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1 class="title" style="margin:0">Déposer / Accéder à mes Offres</h1>
+        <p class="sub" style="margin:4px 0 0">Tes offres restent en ligne jusqu'à J-1.</p>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 1 — EMAIL -->
+    <section id="stepEmail" class="panel card" aria-labelledby="t-step1">
+      <div id="t-step1" style="font-weight:700;margin-bottom:6px">Étape 1 — Ton email</div>
+      <div class="row">
+        <div class="col">
+          <label for="f-email">Email</label>
+          <input id="f-email" type="email" placeholder="prenom.nom@exemple.fr"/>
+          <div id="existRow" class="small muted" style="margin-top:6px"></div>
+        </div>
+        <div class="col" style="text-align:right">
+          <button id="btnCheckEmail" class="btn primary" type="button">Continuer</button>
+        </div>
+      </div>
+      <div id="msgEmail" class="small muted" style="margin-top:6px;min-height:18px"></div>
+    </section>
+
+    <div class="space"></div>
+
+    <!-- ÉTAPE 2 — FORM OFFRE -->
+    <section id="stepForm" class="panel" style="display:none">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="title">Inscris ton offre</div>
+          <div class="sub">L’essentiel suffit. Après validation, tu verras ton tableau d’offres (5 par ligne).</div>
+        </div>
+        <div class="row"><span class="badge">Étape 2</span></div>
+      </div>
+
+      <form id="offerForm" class="grid12">
+        <div class="c12">
+          <label for="f-logo">Logo de l’organisateur <span class="muted">(obligatoire)</span></label>
+          <input id="f-logo" name="logo_file" type="file" accept="image/*" />
+          <div id="logoPreview" class="logo-box" style="margin-top:8px;display:none">
+            <img id="logoPreviewImg" alt="Logo" />
+          </div>
+        </div>
+
+        <div class="c8">
+          <label for="f-title">Titre de l’offre</label>
+          <input id="f-title" name="title" type="text" required placeholder="Ex : Animateur·rice périscolaire" />
+        </div>
+        <div class="c4">
+          <label for="f-qty">Nombre de postes</label>
+          <input id="f-qty" name="qty" type="number" min="1" value="1" required />
+        </div>
+
+        <div class="c4">
+          <label for="f-start">Date de début</label>
+          <input id="f-start" name="start_date" type="date" required />
+        </div>
+        <div class="c4">
+          <label for="f-end">Date de fin <span class="muted">(vide = “à partir du”)</span></label>
+          <input id="f-end" name="end_date" type="date" />
+        </div>
+        <div class="c4" style="display:flex;align-items:flex-end">
+          <span class="muted">Affichage : “du → au” ou “à partir du”.</span>
+        </div>
+
+        <div class="c4">
+          <label for="f-ville">Ville</label>
+          <input id="f-ville" name="ville" type="text" placeholder="Ex : Albi" />
+        </div>
+        <div class="c3">
+          <label for="f-cp">Code postal</label>
+          <input id="f-cp" name="code_postal" type="text" placeholder="81000" />
+        </div>
+        <div class="c3">
+          <label for="f-region">Région</label>
+          <input id="f-region" name="region" type="text" placeholder="Occitanie" />
+        </div>
+        <div class="c2">
+          <label for="f-pays">Pays</label>
+          <input id="f-pays" name="pays" type="text" placeholder="France" />
+        </div>
+
+        <div class="c6">
+          <label for="f-type">Type d’accueil</label>
+          <select id="f-type" name="type_accueil" required>
+            <option value="">— Sélectionner —</option>
+            <option>Séjour(s)</option><option>Camping</option><option>Accueil(s) de loisirs (Centre de loisirs ou ALSH)</option>
+            <option>Accueil périscolaire</option><option>Accueil de loisirs + périscolaire</option><option>Accueil de loisirs + Mini séjour(s)</option>
+            <option>Classe(s)</option><option>Camp Scoutisme</option><option>Base de loisirs</option><option>Hôtel/Club</option>
+            <option>Espace jeunesse</option><option>Maison de jeunes (type MJC)</option><option>Maison pour tous</option>
+            <option>Régie de Quartier</option><option>Centre social</option><option>Association sportive</option><option>Maison de retraite</option>
+            <option>Domicile</option><option>Anniversaire</option><option>Mariage</option><option>Evènementiel</option>
+            <option>Surveillance</option><option>Bureau d’information</option><option>Plage</option><option>Autre</option>
+          </select>
+        </div>
+        <div class="c3">
+          <label for="f-iti">Itinérant</label>
+          <select id="f-iti" name="itinérant"><option value="non" selected>Non</option><option value="oui">Oui</option></select>
+        </div>
+        <div class="c3">
+          <label for="f-host">Hébergement</label>
+          <select id="f-host" name="hebergement"><option value="non" selected>Sans hébergement</option><option value="oui">Avec hébergement</option></select>
+        </div>
+
+        <div class="c6" id="wrap-depart" style="display:none">
+          <label for="f-depart">Lieu de départ (si séjour) — 50 caractères max.</label>
+          <input id="f-depart" name="lieu_depart" type="text" maxlength="50" placeholder="Ex : Gare SNCF de Toulouse" />
+        </div>
+
+        <div class="c6">
+          <label for="f-theme">Thème</label>
+          <input id="f-theme" name="theme" type="text" placeholder="Ex : Nature, Sciences, Sport..." />
+        </div>
+
+        <div class="c2">
+          <label for="f-age-min">Âge min</label>
+          <input id="f-age-min" name="age_min" type="number" min="0" />
+        </div>
+        <div class="c2">
+          <label for="f-age-max">Âge max</label>
+          <input id="f-age-max" name="age_max" type="number" min="0" />
+        </div>
+        <div class="c8">
+          <label for="f-spec">Spécificité public</label>
+          <input id="f-spec" name="specificite" type="text" placeholder="Ex : Handicap, QPV, etc." />
+        </div>
+
+        <div class="c5">
+          <label for="f-salaire-val">Salaire (montant, 5 chiffres max)</label>
+          <input id="f-salaire-val" name="salaire_val" type="number" min="0" max="99999" placeholder="Ex : 1200" />
+        </div>
+        <div class="c3">
+          <label for="f-salaire-cur">Devise</label>
+          <select id="f-salaire-cur" name="salaire_currency"><option value="€" selected>€</option><option value="autre">Autre</option></select>
+        </div>
+        <div class="c4">
+          <label for="f-salaire-per">Période</label>
+          <select id="f-salaire-per" name="salaire_period"><option value="jour">Jour</option><option value="semaine">Semaine</option><option value="mois">Mois</option></select>
+        </div>
+
+        <div class="c12">
+          <label for="f-apply">Pour postuler <span class="muted">(obligatoire)</span></label>
+          <div class="apply-box"><textarea id="f-apply" name="apply_txt" required placeholder="Ex : Envoyez CV + LM à recrutement@exemple.fr, ou postulez via notre site..."></textarea></div>
+        </div>
+
+        <div class="c12 row" style="justify-content:flex-end">
+          <span id="formError" class="small" style="color:var(--err);display:none;margin-right:auto"></span>
+          <button id="btnCancel" type="button" class="btn ghost" style="display:none">Annuler</button>
+          <button id="btnSubmit" type="submit" class="btn ok">Valider l’offre</button>
+        </div>
+
+        <div class="c12 muted" style="margin-top:-2px">
+          Anti-doublon : dépôt illimité tant que <b>le titre</b> OU <b>les dates</b> OU <b>le lieu</b> diffèrent d’une offre existante.
+        </div>
+      </form>
+    </section>
+
+    <div class="space"></div>
+
+    <!-- ÉTAPE 3 — TABLEAU (floutage premium actif si non-premium) -->
+    <section id="stepOffers" class="panel" style="display:none">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="title">Mes offres d’emploi</div>
+          <div class="sub">Rendu identique au public, mais <b>avec floutage Premium</b> sur logo et “Pour postuler” si non activés.</div>
+        </div>
+        <div class="row">
+          <span class="badge">Étape 3</span>
+          <button id="btnAddOffer" class="btn">ajouter une offre</button>
+        </div>
+      </div>
+      <div class="line"></div>
+      <div id="offersGrid" class="grid"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ========= CONFIG LOCAL =========
+    const STORAGE_KEY = "jobanim.recruiter.offers.v1";
+    const SOFT_DELETE_DAYS = 30; // suppression définitive après 30 jours
+    const state = { email:"", offers:[], editingId:null, hasLogoExisting:false };
+
+    // ========= UTIL =========
+    function id(){ return "ofr_" + Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+    function norm(v){ return (v??"").toString().trim().toLowerCase(); }
+    function esc(s){ return String(s??'').replace(/[&<>\"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;' }[m])); }
+    function fmt(iso){ try{ return new Date(iso).toLocaleDateString('fr-FR'); }catch{ return iso; } }
+    function readFileAsDataURL(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(file); }); }
+    function addDays(d, n){ const dt=new Date(d); dt.setDate(dt.getDate()+n); return dt; }
+    function inPast(a,b){ return new Date(a).getTime() < new Date(b).getTime(); }
+
+    // ========= PURGE AUTO (hard-delete après délai) =========
+    function purgeExpired(){
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+      const now = new Date();
+      const keep = all.filter(o=>{
+        if(!o.deleted_at) return true;
+        const due = addDays(o.deleted_at, SOFT_DELETE_DAYS);
+        return !inPast(due, now);
+      });
+      if (keep.length !== all.length){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(keep));
+      }
+    }
+    purgeExpired();
+
+    // ========= NAV active =========
+    (function navActive(){
+      const nav = document.getElementById('site-nav');
+      const path = location.pathname.toLowerCase();
+      const map = [
+        { key: 'cvs',        test: p => p.includes('page-cvs') },
+        { key: 'mesoffres',  test: p => p.includes('page-depot-offre') || p.includes('page-postulants') },
+        { key: 'offres',     test: p => p.includes('page-offres') },
+        { key: 'moncv',      test: p => p.includes('page-depot-cv') || p.includes('page-telechargements') }
+      ];
+      const active = map.find(m=>m.test(path))?.key;
+      if(active){
+        const el = nav.querySelector(`[data-nav="${active}"]`);
+        if(el){ el.style.background='#2563eb'; el.style.borderColor='#1d4ed8'; el.style.color='#0b0f19'; }
+      }
+    })();
+
+    // ========= DOM =========
+    const stepEmail  = document.getElementById('stepEmail');
+    const stepForm   = document.getElementById('stepForm');
+    const stepOffers = document.getElementById('stepOffers');
+    const offerForm = document.getElementById('offerForm');
+    const btnCancel = document.getElementById('btnCancel');
+    const btnSubmit = document.getElementById('btnSubmit');
+    const formError = document.getElementById('formError');
+    const offersGrid = document.getElementById('offersGrid');
+    const btnAddOffer = document.getElementById('btnAddOffer');
+    const inputLogo = document.getElementById('f-logo');
+    const logoPreview = document.getElementById('logoPreview');
+    const logoPreviewImg = document.getElementById('logoPreviewImg');
+    const typeSelect = document.getElementById('f-type');
+    const wrapDepart = document.getElementById('wrap-depart');
+    const inputDepart = document.getElementById('f-depart');
+    const toastEl = document.getElementById('toast');
+
+    // ===== helpers vérif email (session) =====
+function setRecruiterEmailVerified(email, ttlMin = 30){
+  sessionStorage.setItem('ja_offre_verified', JSON.stringify({ email, exp: Date.now() + ttlMin*60000 }));
+}
+function getRecruiterEmailVerified(){
+  try{
+    const raw = sessionStorage.getItem('ja_offre_verified');
+    if(!raw) return null;
+    const o = JSON.parse(raw);
+    if (o.exp > Date.now()) return o.email;
+  }catch{}
+  return null;
+}
+function markOfferCodeSent(email, ttlSec = 120){
+  sessionStorage.setItem('ja_offre_code_sent', JSON.stringify({ email, exp: Date.now() + ttlSec*1000 }));
+}
+function wasOfferCodeSent(email){
+  try{
+    const raw = sessionStorage.getItem('ja_offre_code_sent');
+    if(!raw) return false;
+    const o = JSON.parse(raw);
+    return o.exp > Date.now() && o.email === email;
+  }catch{}
+  return false;
+}
+
+// ========= Email gate + code =========
+(function emailGate(){
+  const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+  const f=document.getElementById('f-email');
+  const btn=document.getElementById('btnCheckEmail');
+  const row=document.getElementById('existRow');
+  const msg=document.getElementById('msgEmail');
+
+  // on ajoute le bloc "code" dans le DOM (léger)
+  const codeWrap = document.createElement('div');
+  codeWrap.style.display = 'none';
+  codeWrap.style.marginTop = '10px';
+  codeWrap.innerHTML = `
+    <label for="f-offre-code" style="display:block;font-size:12px;color:#9aa4b2;margin-bottom:6px">Code de vérification (6 chiffres)</label>
+    <input id="f-offre-code" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]*"
+           style="width:200px;padding:8px 10px;border:1px solid #1e2639;border-radius:10px;background:#0d1322;color:#e5e7eb" />
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button id="btnOffreCheckCode" type="button" class="btn ok">Valider le code</button>
+      <button id="btnOffreResend" type="button" class="btn">Renvoyer le code</button>
+    </div>
+    <div id="offreCodeMsg" class="small muted" style="margin-top:6px;min-height:16px"></div>
+  `;
+  stepEmail.appendChild(codeWrap);
+
+  const inpCode = codeWrap.querySelector('#f-offre-code');
+  const btnCode = codeWrap.querySelector('#btnOffreCheckCode');
+  const btnResend = codeWrap.querySelector('#btnOffreResend');
+  const codeMsg = codeWrap.querySelector('#offreCodeMsg');
+
+  // saisie Enter sur l'email
+  f?.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); btn?.click(); } });
+
+  btn?.addEventListener('click', async ()=>{
+    const email=(f?.value||'').trim().toLowerCase();
+    if(!EMAIL_RE.test(email)){ msg.textContent="Email invalide"; return; }
+
+    // si déjà vérifié dans cette session → on avance
+    const prev = getRecruiterEmailVerified();
+    if (prev && prev === email) {
+      state.email = email;
+      msg.textContent = "Email déjà vérifié ✔";
+      await renderOffers();
+      // s'il y a des offres → tableau, sinon formulaire
+      const mine = API.listByEmail(email);
+      stepEmail.style.display="none";
+      if (mine.length) stepOffers.style.display="";
+      else stepForm.style.display="";
+      return;
+    }
+
+    msg.textContent="Vérification…";
+
+    // on regarde d'abord en localStorage si ce recruteur a déjà des offres
+    try{
+      const mine = API.listByEmail(email);
+      state.email = email;
+
+      if (mine.length){
+        // on ne demande pas de code : il est déjà connu
+        row.textContent = `Tu as déjà ${mine.length} offre${mine.length>1?'s':''}.`;
+        msg.textContent = "Email vérifié ✔";
+        setRecruiterEmailVerified(email, 30);
+        await renderOffers();
+        stepEmail.style.display="none";
+        stepOffers.style.display="";
+      } else {
+        // pas d'offres → on fait comme le CV : envoi d'un code
+        row.textContent = "Aucune offre trouvée pour cet email. Un code va être envoyé.";
+        await sendOfferCode(email, msg);
+        codeWrap.style.display = "";
+      }
+    }catch{
+      msg.textContent="Erreur (localStorage indisponible)";
+    }
+  });
+
+  btnResend?.addEventListener('click', async ()=>{
+    const email=(f?.value||'').trim().toLowerCase();
+    if(!email){ codeMsg.textContent="Renseigne d'abord ton email."; return; }
+    await sendOfferCode(email, codeMsg);
+  });
+
+  btnCode?.addEventListener('click', async ()=>{
+    const email=(f?.value||'').trim().toLowerCase();
+    const code=(inpCode?.value||'').trim();
+    if(!email){ codeMsg.textContent="Renseigne d'abord ton email."; return; }
+    if(!/^[0-9]{6}$/.test(code)){ codeMsg.textContent="Code à 6 chiffres attendu."; return; }
+
+    const base = (window.API_BASE || "").replace(/\/$/,"");
+    try{
+      // on réutilise les mêmes endpoints que pour le CV
+      const r = await fetch(`${base}/public/cv/verify-code`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ email, code })
+      });
+      const j = await r.json().catch(()=>({ok:false}));
+      if(!r.ok || !j.ok){
+        codeMsg.textContent = j && j.error ? j.error : "Code invalide";
+        return;
+      }
+      // ok
+      state.email = email;
+      setRecruiterEmailVerified(email, 30);
+      codeMsg.textContent = "Code validé ✔";
+      stepEmail.style.display="none";
+      stepForm.style.display="";
+      document.getElementById('f-title')?.focus();
+    }catch{
+      codeMsg.textContent="Erreur réseau";
+    }
+  });
+
+})();
+
+// envoi du code (réutilise l'endpoint CV)
+async function sendOfferCode(email, targetEl){
+  const base = (window.API_BASE || "").replace(/\/$/,"");
+  if (wasOfferCodeSent(email)){
+    targetEl.textContent = "Un code t’a déjà été envoyé il y a peu. Regarde tes emails.";
+    return;
+  }
+  try{
+    const r = await fetch(`${base}/public/cv/send-code`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email })
+    });
+    const j = await r.json().catch(()=>({ok:false}));
+    if(!r.ok || !j.ok){
+      targetEl.textContent = "Impossible d'envoyer le code.";
+      return;
+    }
+    markOfferCodeSent(email, 120);
+    targetEl.textContent = "Code envoyé (6 chiffres).";
+  }catch(e){
+    targetEl.textContent = "Erreur réseau pendant l'envoi du code.";
+  }
+}
+
+    // ========= Visibilité départ si séjour =========
+    function syncDepartVisibility(){
+      const val=(typeSelect.value||"").toLowerCase();
+      const isSejour=val.includes("séjour")||val.includes("sejour");
+      wrapDepart.style.display=isSejour?"":"none";
+      if(!isSejour) inputDepart.value="";
+    }
+    typeSelect.addEventListener('change', syncDepartVisibility);
+
+    inputLogo.addEventListener('change', async ()=>{
+      if (inputLogo.files && inputLogo.files[0]) {
+        try{
+          const data = await readFileAsDataURL(inputLogo.files[0]);
+          logoPreviewImg.src = data;
+          logoPreview.style.display = "";
+          state.hasLogoExisting = true;
+        }catch{
+          logoPreview.style.display = "none";
+          logoPreviewImg.src = "";
+          state.hasLogoExisting = false;
+        }
+      } else {
+        if (!state.editingId) state.hasLogoExisting = false;
+        if (!state.hasLogoExisting) {
+          logoPreview.style.display = "none";
+          logoPreviewImg.src = "";
+        }
+      }
+    });
+
+    // ========= API locale =========
+    const API = {
+      listByEmail(email){
+        const all = JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+        return all.filter(o => (o.email||"")===email && o.active!==false && !o.deleted_at);
+      },
+      writeAll(list){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      },
+      create(payload){
+        const all = JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+        const item = {
+          id: id(),
+          createdAt: new Date().toISOString(),
+          active: true,
+          premium_logo: false,
+          premium_apply: false,
+          ...payload
+        };
+        all.unshift(item);
+        this.writeAll(all);
+        return item;
+      },
+      update(idv, patch){
+        const all = JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+        const i = all.findIndex(o=>o.id===idv);
+        if(i>=0){ all[i]={...all[i],...patch}; this.writeAll(all); return all[i]; }
+        return null;
+      },
+      softDelete(idv){
+        const all = JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+        const i = all.findIndex(o=>o.id===idv);
+        if(i>=0){
+          all[i].active = false;
+          all[i].deleted_at = new Date().toISOString(); // conserve 30 jours
+          this.writeAll(all);
+          return true;
+        }
+        return false;
+      }
+    };
+
+    // ========= Validation auto =========
+    const TITLE_OK_REGEX = new RegExp(String.raw`(?:^|\b)(animateur(?:s)?|animatrice(?:s)?|directeur(?:s)?|directrice(?:s)?|assistant(?:e)?\s+sanitaire|responsable\s+animation|surveillant(?:e)?\s+de\s+baignade)(?:\b|$)`,"i");
+    function isOfferValidated(o){
+      const hasLogo = !!(o.logo_url || o.logo_preview);
+      const titleOk = TITLE_OK_REGEX.test(String(o.title||""));
+      const applyOk = !!String(o.apply_txt||"").trim();
+      return hasLogo && titleOk && applyOk;
+    }
+
+    // ========= Submit form =========
+    offerForm.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      formError.style.display="none";
+
+      const needLogo = !(state.editingId && state.hasLogoExisting);
+      if (needLogo && !(inputLogo.files && inputLogo.files[0])) {
+        formError.textContent="Le logo de l’organisateur est obligatoire.";
+        formError.style.display="block";
+        return;
+      }
+      const applyVal=(document.getElementById('f-apply').value||"").trim();
+      if(!applyVal){ formError.textContent="Le champ “Pour postuler” est obligatoire."; formError.style.display="block"; return; }
+
+      const payload = formToPayload(offerForm);
+      payload.email = state.email;
+
+      // preview logo locale
+      if (inputLogo.files && inputLogo.files[0]) {
+        try { payload.logo_preview = await readFileAsDataURL(inputLogo.files[0]); } catch {}
+      }
+
+      // anti-doublon
+      const existing = API.listByEmail(state.email);
+      const isDup = existing.some(o =>
+        norm(o.title)===norm(payload.title) &&
+        norm(o.start_date||"")===norm(payload.start_date||"") &&
+        norm(o.end_date||"")===norm(payload.end_date||"") &&
+        norm([o.ville,o.code_postal,o.region,o.pays].filter(Boolean).join('|'))===norm([payload.ville,payload.code_postal,payload.region,payload.pays].filter(Boolean).join('|'))
+      );
+      if (isDup){ formError.textContent="Doublon détecté : change le titre, les dates ou le lieu."; formError.style.display="block"; return; }
+
+      if(state.editingId){
+        await API.update(state.editingId, payload);
+        state.editingId=null; btnCancel.style.display="none"; btnSubmit.textContent="Valider l’offre";
+        toast("Offre mise à jour ✔");
+      }else{
+        await API.create(payload);
+        toast("Offre publiée ✔");
+      }
+
+      offerForm.reset(); logoPreview.style.display="none"; logoPreviewImg.src=""; state.hasLogoExisting=false;
+      await renderOffers();
+      stepForm.style.display="none"; stepOffers.style.display="";
+      window.scrollTo({ top: stepOffers.offsetTop - 8, behavior: 'smooth' });
+    });
+
+    btnCancel.addEventListener('click', ()=>{
+      state.editingId=null; btnCancel.style.display="none"; btnSubmit.textContent="Valider l’offre";
+      offerForm.reset(); logoPreview.style.display="none"; logoPreviewImg.src=""; state.hasLogoExisting=false;
+      stepForm.style.display="none"; stepOffers.style.display="";
+    });
+
+    btnAddOffer?.addEventListener('click', ()=>{
+      stepOffers.style.display="none"; stepForm.style.display=""; state.editingId=null; state.hasLogoExisting=false;
+      document.getElementById('f-title').focus();
+    });
+
+    function formToPayload(form){
+      const fd=new FormData(form); const o=Object.fromEntries(fd.entries());
+      o.qty=o.qty?Number(o.qty):1;
+      o["itinérant"]=(o["itinérant"]||"non")==="oui";
+      o.hebergement=(o["hebergement"]||"non")==="oui";
+      o.apply_txt=String(o.apply_txt||"").trim();
+      o.lieu_depart=String(o.lieu_depart||"").slice(0,50).trim();
+
+      const val=String(o.salaire_val||"").trim();
+      const cur=o.salaire_currency||"€"; const per=o.salaire_period||"jour";
+      const valOk=/^\d{1,5}$/.test(val);
+      o.salaire_val=valOk?Number(val):null;
+      o.salaire_currency=cur; o.salaire_period=per;
+      o.salaire_txt=valOk?`${val} ${cur} / ${per}`:"";
+      return o;
+    }
+
+    async function renderOffers(){
+      state.offers = API.listByEmail(state.email);
+      offersGrid.innerHTML = "";
+      state.offers.forEach(of => offersGrid.appendChild(renderOfferCard(of)));
+      offersGrid.appendChild(renderAddSlot());
+    }
+
+    function renderAddSlot(){
+      const d=document.createElement('div'); d.className='slot-add';
+      const b=document.createElement('button'); b.className='btn'; b.textContent='ajouter une offre';
+      b.onclick=()=>{ stepOffers.style.display="none"; stepForm.style.display=""; state.editingId=null; state.hasLogoExisting=false; document.getElementById('f-title').focus(); };
+      d.appendChild(b); return d;
+    }
+
+    function renderOfferCard(o){
+      const wrap=document.createElement('div'); wrap.className='card card-offer';
+
+      const ok = isOfferValidated(o);
+      const status=document.createElement('div'); status.className=ok?'badge-online':'badge-pending';
+      status.textContent = ok ? 'Votre offre est en ligne, les candidats peuvent commencer à postuler via la plateforme' : 'Votre offre est en attente de validation';
+      wrap.appendChild(status);
+
+      // LOGO — floutage si pas premium_logo
+      const head=document.createElement('div'); head.className='logo-box';
+      const img=document.createElement('img'); const url=o.logo_url||o.logo_preview||"";
+      if(url) img.src=url; else img.alt="Logo";
+      head.appendChild(img);
+      if(!o.premium_logo){ const mask=document.createElement('div'); mask.className='premium-mask'; head.appendChild(mask); }
+      wrap.appendChild(head);
+
+      wrap.appendChild(divLine());
+
+      const nb=Number(o.qty||1);
+      wrap.appendChild(rowSlim(`<b>${esc(o.title||'—')}</b> • ${nb} poste${nb>1?'s':''}`));
+
+      const dd=o.start_date, df=o.end_date;
+      const datesTxt=dd?(df?`Du ${fmt(dd)} au ${fmt(df)}`:`À partir du ${fmt(dd)}`):'Dates à préciser';
+      wrap.appendChild(rowSlim(datesTxt));
+
+      const lieuParts=[o.ville,o.code_postal,o.region,o.pays].filter(Boolean);
+      const lieu=lieuParts.join(' · ')||'—';
+      wrap.appendChild(rowSlim(`<span class="muted">Lieu de l’accueil :</span> ${esc(lieu)}`));
+
+      const iti=o["itinérant"]?' • itinérant':'';
+      wrap.appendChild(rowSlim(`${esc(o.type_accueil||'—')}${iti}`));
+
+      const vt=String(o.type_accueil||"").toLowerCase();
+      if((vt.includes("séjour")||vt.includes("sejour"))&&(o.lieu_depart||"").trim()){
+        wrap.appendChild(rowSlim(`<span class="muted">Lieu de départ :</span> ${esc(o.lieu_depart)}`));
+      }
+
+      const t=(o.theme||'').trim(); const heb=o.hebergement?' • Avec hébergement':'';
+      wrap.appendChild(rowSlim(`${t?('Thème : '+esc(t)):""}${t&&heb?' • ':''}${heb}`||'—'));
+
+      const ages=(isFinite(o.age_min)&&isFinite(o.age_max))?`de ${o.age_min} à ${o.age_max} ans`:'âges non précisés';
+      const spec=(o.specificite||'').trim();
+      wrap.appendChild(rowSlim(`Public : ${ages}${spec?(' — '+esc(spec)):""}`));
+
+      let salTxt='';
+      if(o.salaire_val && o.salaire_period){ salTxt=`${o.salaire_val} ${o.salaire_currency||'€'} / ${o.salaire_period}`; }
+      else { salTxt=(o.salaire_txt||'').trim(); }
+      wrap.appendChild(rowSlim(`<span class="muted">Salaire :</span> ${esc(salTxt||'—')}`));
+
+      // POUR POSTULER — floutage si pas premium_apply
+      const applyBox=document.createElement('div'); applyBox.className='apply-box';
+      const applyTxt=document.createElement('div'); applyTxt.className='apply-text';
+      applyTxt.textContent=(o.apply_txt&&String(o.apply_txt).trim())?String(o.apply_txt).trim():'—';
+      applyBox.appendChild(applyTxt);
+      if(!o.premium_apply){ const mask2=document.createElement('div'); mask2.className='premium-mask'; applyBox.appendChild(mask2); }
+      wrap.appendChild(applyBox);
+
+      wrap.appendChild(divLine());
+
+      const actions=document.createElement('div'); actions.className='actions';
+
+      const btnApplicants=document.createElement('button'); btnApplicants.className='btn primary'; btnApplicants.textContent='Les postulants';
+      btnApplicants.onclick = () => {
+      const email = (state.email || '').trim().toLowerCase();
+      const base = '/public/page-postulants.html'; // cohérent avec la nav
+      const u = new URL(base, location.origin);
+       if (email) u.searchParams.set('email', email);
+      u.searchParams.set('offer_id', o.id);
+      window.location.href = u.pathname + '?' + u.searchParams.toString();
+      };
+
+      const btnEdit=document.createElement('button'); btnEdit.className='btn'; btnEdit.textContent='Modifier l’offre';
+      btnEdit.onclick=()=>fillFormForEdit(o);
+
+      const btnDel=document.createElement('button'); btnDel.className='btn warn'; btnDel.textContent='Supprimer l’offre';
+      btnDel.onclick=async ()=>{
+        if(!confirm('Masquer cette offre maintenant et la supprimer définitivement dans 30 jours ?')) return;
+        const ok = API.softDelete(o.id);
+        if(ok){
+          const due = addDays(new Date(), SOFT_DELETE_DAYS);
+          toast(`Offre masquée. Suppression définitive le ${due.toLocaleDateString('fr-FR')}.`);
+          await renderOffers();
+        }
+      };
+
+      actions.appendChild(btnApplicants); actions.appendChild(btnEdit); actions.appendChild(btnDel);
+      wrap.appendChild(actions);
+
+      // Upsell Premium (simulation d’activation locale)
+      const upsell=document.createElement('div'); upsell.className='upsell';
+      upsell.innerHTML=`
+        <h4>Premium</h4>
+        <div class="muted" style="margin-bottom:8px">Active le logo et la rubrique “Pour postuler” côté candidats.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+          <button type="button" class="btn" data-act="logo">${o.premium_logo?'Désactiver logo':'Activer logo'}</button>
+          <button type="button" class="btn" data-act="apply">${o.premium_apply?'Désactiver postuler':'Activer postuler'}</button>
+        </div>
+      `;
+      upsell.querySelectorAll('button').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          const act=b.getAttribute('data-act');
+          if(act==='logo'){ API.update(o.id,{ premium_logo: !o.premium_logo }); }
+          if(act==='apply'){ API.update(o.id,{ premium_apply: !o.premium_apply }); }
+          renderOffers();
+        });
+      });
+      wrap.appendChild(upsell);
+
+      return wrap;
+    }
+
+    function fillFormForEdit(o){
+      stepOffers.scrollIntoView({behavior:'smooth'});
+      toast('Ouverture du formulaire d’édition…');
+      stepForm.style.display="";
+      document.getElementById('f-title').focus();
+
+      setVal('f-title', o.title||''); setVal('f-qty', o.qty||1);
+      setVal('f-start', o.start_date||''); setVal('f-end', o.end_date||'');
+      setVal('f-ville', o.ville||''); setVal('f-cp', o.code_postal||'');
+      setVal('f-region', o.region||''); setVal('f-pays', o.pays||'');
+      setVal('f-type', o.type_accueil||''); setVal('f-iti', o["itinérant"]?'oui':'non'); setVal('f-host', o.hebergement?'oui':'non');
+      setVal('f-theme', o.theme||''); setVal('f-age-min', o.age_min||''); setVal('f-age-max', o.age_max||''); setVal('f-spec', o.specificite||'');
+      setVal('f-apply', o.apply_txt||''); setVal('f-depart', o.lieu_depart||'');
+      syncDepartVisibility();
+
+      state.editingId=o.id; btnCancel.style.display=""; btnSubmit.textContent="Enregistrer les modifications";
+      state.hasLogoExisting=!!(o.logo_url||o.logo_preview);
+      if(o.logo_preview){ logoPreviewImg.src=o.logo_preview; logoPreview.style.display=""; } else { logoPreview.style.display="none"; logoPreviewImg.src=""; }
+    }
+
+    function setVal(id,v){ const el=document.getElementById(id); if(el) el.value=v??""; }
+    function rowSlim(html){ const d=document.createElement('div'); d.className='row-slim'; d.innerHTML=html; return d; }
+    function divLine(){ const d=document.createElement('div'); d.className='line'; return d; }
+
+    let toastTimer=null;
+    function toast(msg){
+      toastEl.textContent=msg; toastEl.style.display="block";
+      clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.style.display="none",2200);
+    }
+  </script>
+</body>
+</html>

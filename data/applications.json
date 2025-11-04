@@ -1,0 +1,242 @@
+[
+  {
+    "id": "app_754a9413-0228-43c0-b948-d14bffc93099",
+    "offer_id": "ofr_42a65f3c-3c6c-41cf-a3e7-bbdd4050dde1",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T12:28:08.171Z"
+  },
+  {
+    "id": "app_a048a05e-e386-498d-827c-f6e6e806284d",
+    "offer_id": "ofr_1cdb1127-c559-4ab2-b3fa-c4e192457210",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T12:18:21.530Z"
+  },
+  {
+    "id": "app_ffb3e043-1e32-46d6-830c-e0a0c6831d60",
+    "offer_id": "ofr_b3d2b801-cf26-457e-9961-ffb0006f7499",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T12:15:01.309Z"
+  },
+  {
+    "id": "app_939b3ee4-868e-41af-970c-9e4944363655",
+    "offer_id": "ofr_2a95aaec-8292-426b-acb0-892b27dff438",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T12:07:47.255Z"
+  },
+  {
+    "id": "app_67de7e0c-f451-4af6-ab99-04a924d4961b",
+    "offer_id": "ofr_3d9c1591-9008-4aa1-a85d-fc564756dc6d",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T12:01:34.485Z"
+  },
+  {
+    "id": "app_edac6431-c9e1-48dc-8ab5-eb23bcd286bd",
+    "offer_id": "ofr_810397ed-a587-422c-8d81-0c2ceb066e82",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T11:54:18.205Z"
+  },
+  {
+    "id": "app_365baeb0-0313-4463-a36f-da8525c79c73",
+    "offer_id": "ofr_80805b87-6488-41f4-89d7-09a2141073b2",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T11:47:01.066Z"
+  },
+  {
+    "id": "app_1d48ac07-ff86-4e3e-bbea-d224838931ae",
+    "offer_id": "ofr_612270e9-3b04-4526-b666-6181e8181f6a",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T11:40:34.504Z"
+  },
+  {
+    "id": "app_c8756636-d808-4096-a8fa-1ac2b5016ce3",
+    "offer_id": "ofr_c4ffe49a-8fdb-43a1-8dfa-025d9ccadfe0",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T11:34:17.351Z"
+  },
+  {
+    "id": "app_88560733-1ca1-4ec9-b735-b8cc57de13c6",
+    "offer_id": "ofr_1464e550-370d-4bbc-b3ec-badd88bf2585",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T11:23:47.229Z"
+  },
+  {
+    "id": "app_beb902bc-cd59-4af7-b628-26092d33c5f0",
+    "offer_id": "ofr_1f9e7e90-30e2-43d1-b7b5-47182a815307",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T11:14:57.725Z"
+  },
+  {
+    "id": "app_6ce3dae4-baa3-4677-80b7-2f76bf17f3e6",
+    "offer_id": "ofr_cbe9eaec-2a25-4239-9fdc-f7d6d31b3085",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T11:10:11.006Z"
+  },
+  {
+    "id": "app_77b80711-9b92-472b-b9cb-268162792f7e",
+    "offer_id": "ofr_61328ff4-9be5-44c8-ba92-7381cf00536e",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T11:06:50.437Z"
+  },
+  {
+    "id": "app_44355f7f-fd01-43b2-9b48-f97f81364de6",
+    "offer_id": "ofr_0272d669-89de-4dc2-a132-6d2fe5354983",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T11:02:39.753Z"
+  },
+  {
+    "id": "app_d56ee3bf-fe6f-4e27-8a82-6e92434bc55d",
+    "offer_id": "ofr_d35e687a-6d38-4be0-9ac2-f5bbe7edb9f4",
+    "email": "cand.dl@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T10:54:35.413Z"
+  },
+  {
+    "id": "app_38cf0205-c395-4ac8-938f-145f22c4d94e",
+    "offer_id": "ofr_edc4fb07-587e-4f25-abaf-df65b54c2729",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T10:54:08.326Z"
+  },
+  {
+    "id": "app_9a41ed14-9947-42f7-a023-59a944d9dc48",
+    "offer_id": "ofr_7e32379f-9130-4dd5-977a-91cb1b7e0cdb",
+    "email": "cand.dl@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T10:42:21.481Z"
+  },
+  {
+    "id": "app_4fc150bf-df7f-4f85-8d91-88b1b6bdb00f",
+    "offer_id": "ofr_c7438e00-6119-4495-9e7f-337d6181eeaa",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T10:42:21.207Z"
+  },
+  {
+    "id": "app_bc8e44b8-2637-44b4-a5d4-5a6b54773b3e",
+    "offer_id": "ofr_ebadec24-321e-470b-bb90-aec0cabbbcdb",
+    "email": "cand.dl@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T10:11:13.865Z"
+  },
+  {
+    "id": "app_eade04d8-26e5-466f-a14d-e795fcd09818",
+    "offer_id": "ofr_e802adac-c578-4ee9-9009-4f16d3cc24f9",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T10:11:13.420Z"
+  },
+  {
+    "id": "app_c20cb45e-9762-416b-9d26-ce608178ac5e",
+    "offer_id": "ofr_eaf868d5-40ca-4264-85da-4e0c548ab86a",
+    "email": "cand.dl@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T09:49:27.835Z"
+  },
+  {
+    "id": "app_0cf32578-7788-417b-9d93-0cd3e5fc526c",
+    "offer_id": "ofr_7bf1abb5-7662-4ed2-93a6-ce537c0424c9",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T09:49:27.666Z"
+  },
+  {
+    "id": "app_76059dee-6569-4c5c-ae9a-013ca70e8089",
+    "offer_id": "ofr_4a97fcd5-a406-412c-896a-2fa9e5b3c46d",
+    "email": "cand.dl@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T09:44:44.970Z"
+  },
+  {
+    "id": "app_af819f60-fc99-42b4-8668-d150644ba5d3",
+    "offer_id": "ofr_9e98a114-cff3-4a40-aba0-e6818049ce28",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T09:44:44.653Z"
+  },
+  {
+    "id": "app_4ee0978d-b5d7-4296-a8e2-87e5d9dfcda1",
+    "offer_id": "ofr_a5d64ffb-aced-4161-81d7-e720ddd90f79",
+    "email": "cand.dl@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T09:40:39.711Z"
+  },
+  {
+    "id": "app_1b03616c-2830-4b20-b75c-48197451af21",
+    "offer_id": "ofr_6308b7cf-35b2-4b7f-9739-4d6ffcd93528",
+    "email": "cand.apply@example.test",
+    "cv_url": null,
+    "status": "new",
+    "created_at": "2025-10-18T09:40:39.495Z"
+  },
+  {
+    "id": "app_seed_1",
+    "offer_id": "ofr_seed_1",
+    "email": "alice.candidate@test",
+    "cv_url": "http://localhost:8080/public/files/cv/cv_seed_1.pdf",
+    "status": "new",
+    "created_at": "2025-10-18T09:01:18.044Z"
+  },
+  {
+    "id": "app_seed_2",
+    "offer_id": "ofr_seed_1",
+    "email": "bruno.candidate@test",
+    "cv_url": "http://localhost:8080/public/files/cv/cv_seed_2.pdf",
+    "status": "new",
+    "created_at": "2025-10-18T09:01:18.044Z"
+  },
+  {
+    "id": "app_seed_3",
+    "offer_id": "ofr_seed_2",
+    "email": "cora.candidate@test",
+    "cv_url": "http://localhost:8080/public/files/cv/cv_seed_3.pdf",
+    "status": "new",
+    "created_at": "2025-10-18T09:01:18.044Z"
+  },
+  {
+    "id": "app_seed_4",
+    "offer_id": "ofr_seed_3",
+    "email": "dany.candidate@test",
+    "cv_url": "http://localhost:8080/public/files/cv/cv_seed_4.pdf",
+    "status": "new",
+    "created_at": "2025-10-18T09:01:18.044Z"
+  }
+]

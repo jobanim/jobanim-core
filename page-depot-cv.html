@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Déposer / Accéder à mon CV — Jobanim</title>
+  <meta name="theme-color" content="#0b0f19"/>
+
+  <style>
+    :root{
+      --bg:#0b0f19; --panel:#101626; --ink:#e5e7eb; --muted:#9aa4b2;
+      --line:#1e2639; --accent:#60a5fa; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --btn:#1f2a44;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+    .sub{color:var(--muted);margin:6px 0 0}
+    .header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+    .muted{color:var(--muted)}
+    .title{font-weight:900}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .col{flex:1 1 360px;min-width:280px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .line{height:1px;background:var(--line);margin:10px 0}
+
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    input[type="text"],input[type="email"],input[type="date"],select,textarea{
+      width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0d1322;color:#e5e7eb
+    }
+    input::placeholder, textarea::placeholder{color:#7f8aa3}
+    select{
+      appearance:none;
+      background-image:
+        linear-gradient(45deg,transparent 50%,#7f8aa3 50%),
+        linear-gradient(135deg,#7f8aa3 50%,transparent 50%),
+        linear-gradient(to right,#0d1322,#0d1322);
+      background-position:calc(100% - 18px) calc(50% + 3px),calc(100% - 12px) calc(50% + 3px),100% 0;
+      background-size:6px 6px,6px 6px,2.2rem 100%;
+      background-repeat:no-repeat
+    }
+    textarea{min-height:90px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:700px){.grid2{grid-template-columns:1fr}}
+
+    .btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#1f2a44;color:#fff;cursor:pointer;font-weight:800}
+    .btn.primary{background:#2563eb;border-color:#1d4ed8}
+    .btn.ok{background:#22c55e;border-color:#16a34a;color:#0b0f19}
+    .btn.warn{background:#f59e0b;color:#0b0f19}
+    .btn.err{background:#ef4444;color:#0b0f19}
+    .row.right{justify-content:flex-end}
+    .row.center{align-items:center}
+    .small{font-size:12px}
+
+    .chipInput{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:8px;background:#0d1322}
+    .chips{display:flex;flex-wrap:wrap;gap:6px}
+    .chip{display:inline-flex;gap:6px;align-items:center;padding:6px 8px;border-radius:999px;background:#11172a;border:1px solid var(--line);font-size:12px;font-weight:800}
+    .chip button{all:unset;cursor:pointer;font-weight:900}
+
+    /* Photo */
+    .previewBox{display:flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:12px;border:1px dashed var(--line);background:#0d1322;position:relative;overflow:hidden}
+    .previewBox.empty::after{content:"Ajouter une photo"; color:#7f8aa3; font-size:12px; position:absolute; bottom:8px; left:50%; transform:translateX(-50%);}
+    .preview{width:100%;height:100%;object-fit:cover;display:none;transition: transform .2s ease;} /* + transition pour la rotation */
+    .preview.visible{display:block}
+
+    /* Étape 3 — grille 1/5 + 4/5 */
+    .cvgrid{display:grid;grid-template-columns:minmax(260px,1fr) 4fr;gap:12px;align-items:start}
+    @media (max-width:840px){.cvgrid{grid-template-columns:1fr}}
+    .cvcard{display:flex;flex-direction:column;gap:8px;background:#0c1222;border:1px solid var(--line);border-radius:14px;overflow:visible}
+    .cvphoto{width:100%;aspect-ratio:1/1;background:#0d1322;display:flex;align-items:center;justify-content:center;position:relative}
+    .cvphoto img{width:100%;height:100%;object-fit:cover;display:block;border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
+    .cvphoto.empty::after{content:"Photo manquante"; color:#7f8aa3; font-size:12px; position:absolute; bottom:10px}
+    .pad{padding:10px 12px}
+    .dim{color:var(--muted)}
+
+    /* toast */
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0c1222;border:1px solid var(--line);color:#e5e7eb;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;z-index:20}
+
+    /* Visuel premium : effet pulse doux autour du bouton */
+    .pulse { box-shadow: 0 0 0 0 rgba(96,165,250,.7); animation: pulseA 1.5s ease-out 3; }
+    @keyframes pulseA {
+      0% { box-shadow: 0 0 0 0 rgba(96,165,250,.7); }
+      70%{ box-shadow: 0 0 0 10px rgba(96,165,250,0); }
+      100%{ box-shadow: 0 0 0 0 rgba(96,165,250,0); }
+    }
+
+    /* Caméra inline */
+    .camWrap{display:none;margin-top:8px;border:1px dashed var(--line);border-radius:10px;padding:8px;background:#0d1322}
+    .camRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    video.cam, canvas.cam{width:180px;height:180px;background:#0b0f19;border-radius:10px;border:1px solid var(--line);object-fit:cover}
+    /* Harmonise la nav comme sur page-offres */
+#site-nav a{
+  text-decoration:none;
+  padding:8px 10px;
+  border-radius:10px;
+  border:1px solid #1f2a44;
+  background:#0b1020;
+  color:#e6ebf3;
+  font-weight:800;
+}
+  </style>
+
+  <script>const API_BASE=(window.API_BASE||"").replace(/\/$/,"");</script>
+</head>
+<body>
+  <!-- NAV -->
+  <div id="site-nav" style="
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+  padding:10px 14px;background:#0e152b;border-bottom:1px solid #1f2a44;color:#e6ebf3;
+  font:14px/1.2 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+  <div style="margin-left:0;font-size:12px;color:#9aa4b2;display:none">Jobanim</div>
+  <a href="/page-cvs.html" data-nav="cvs" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">CV’s</a>
+  <a href="/page-offres.html" data-nav="offres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">OFFRES</a>
+  <a href="/page-depot-cv.html" data-nav="moncv" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MON CV</a>
+  <a href="/page-depot-offre.html" data-nav="mesoffres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MES OFFRES</a>
+  <a href="/public/" class="menu-link">Notifications <span id="badge-notifs">0</span></a>
+</div>
+  <script>
+  (() => {
+    const nav = document.getElementById('site-nav');
+    const padTop = nav ? (nav.getBoundingClientRect().height + 8) : 60;
+    document.documentElement.style.scrollPaddingTop = padTop + 'px';
+    document.body.style.paddingTop = padTop + 'px';
+    const path = location.pathname.toLowerCase();
+    const map = [
+      { key:'cvs',        test:p=>p.includes('page-cvs') },
+      { key:'mesoffres',  test:p=>p.includes('page-depot-offre') || p.includes('page-postulants') },
+      { key:'offres',     test:p=>p.includes('page-offres') },
+      { key:'moncv',      test:p=>p.includes('page-depot-cv') || p.includes('page-telechargements') }
+    ];
+    const active = map.find(m=>m.test(path))?.key;
+    if(active){
+      const el = nav.querySelector(`[data-nav="${active}"]`);
+      if(el){ el.style.background='#2563eb'; el.style.borderColor='#1d4ed8'; el.style.color='#0b0f19'; }
+    }
+  })();
+  </script>
+
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1 class="title" style="margin:0">Déposer / Accéder à mon CV</h1>
+        <p class="sub" style="margin:4px 0 0">Ton CV reste en ligne ; tes disponibilités s’actualisent automatiquement.</p>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 1 — EMAIL -->
+    <section id="step1" class="card" aria-labelledby="t-step1">
+  <div id="t-step1" style="font-weight:700;margin-bottom:6px">Étape 1 — Ton email</div>
+  <div class="row center">
+    <div class="col">
+      <label for="f-email">Email</label>
+      <input id="f-email" type="email" placeholder="prenom.nom@exemple.fr"/>
+      <div id="existRow" class="small muted" style="margin-top:6px"></div>
+    </div>
+    <div class="col" style="text-align:right">
+      <button id="btnCheckEmail" class="btn primary" type="button">&#128276; Continuer</button>
+    </div>
+  </div>
+
+  <!-- zone code -->
+  <div id="codeWrap" style="display:none;margin-top:10px">
+    <label for="f-email-code">Code de v&eacute;rification (6 chiffres)</label>
+    <input id="f-email-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="123456" />
+    <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+      <button id="btnCheckCode" class="btn ok" type="button">Valider le code</button>
+      <button id="btnResendCode" class="btn" type="button">Renvoyer le code</button>
+    </div>
+    <div id="msgCode" class="small muted" style="margin-top:6px;min-height:18px"></div>
+  </div>
+
+  <div id="msgEmail" class="small muted" style="margin-top:6px;min-height:18px"></div>
+</section>
+
+    <!-- ÉTAPE 2 — FORMULAIRE -->
+    <section id="step2" style="display:none">
+      <div class="row" style="margin-top:12px">
+        <!-- Col gauche -->
+        <div class="col">
+          <!-- PHOTO -->
+          <div class="card">
+            <div style="font-weight:700">1) Photo tout sourire (obligatoire)</div>
+            <div class="small muted">Formats : JPG/PNG. Recommandé : <b>800×800</b> (carré), ≤ 300 KB.</div>
+            <div class="row center" style="margin-top:8px">
+              <div id="photoBox" class="previewBox empty" aria-live="polite">
+                <img id="photoPreview" class="preview" alt="Aperçu photo"/>
+              </div>
+              <div class="col">
+                <!-- capture permet d'ouvrir l'appareil photo sur mobile -->
+                <input id="f-photo" type="file" accept="image/*" capture="environment"/>
+                <div class="row" style="gap:8px;margin-top:6px">
+                  <button id="btnRotateL" class="btn" type="button">↺</button>
+                  <button id="btnRotateR" class="btn" type="button">↻</button>
+                  <button id="btnUploadPhoto" class="btn ok" type="button">Enregistrer la photo</button>
+                  <button id="btnOpenCam" class="btn" type="button">Prendre une photo</button>
+                </div>
+                <div id="photoHint" class="small muted" style="margin-top:6px"></div>
+
+                <!-- Caméra inline (sans changer la structure générale) -->
+                <div id="camWrap" class="camWrap">
+                  <div class="camRow">
+                    <video id="camVideo" class="cam" autoplay playsinline muted></video>
+                    <canvas id="camCanvas" class="cam" style="display:none"></canvas>
+                  </div>
+                  <div class="row" style="gap:8px;margin-top:6px">
+                    <button id="btnCamShot" class="btn" type="button">Capturer</button>
+                    <button id="btnCamUse" class="btn ok" type="button" disabled>Utiliser cette photo</button>
+                    <button id="btnCamClose" class="btn err" type="button">Fermer</button>
+                  </div>
+                  <div class="small muted" id="camMsg" style="margin-top:6px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="line"></div>
+
+          <!-- PDF CV -->
+          <div class="card">
+            <div style="font-weight:700">2) Ton CV (PDF, <b>obligatoire</b>)</div>
+            <div class="small muted">Téléverse ton PDF (format .pdf).</div>
+            <div class="row center" style="margin-top:8px">
+              <div class="col">
+                <input id="f-cv" type="file" accept="application/pdf"/>
+                <div class="row" style="gap:8px;margin-top:6px">
+                  <button id="btnUploadCV" class="btn" type="button">Téléverser le PDF</button>
+                  <a id="cvOpenLink" class="btn" href="#" target="_blank" rel="noopener" style="display:none">Ouvrir le PDF</a>
+                </div>
+              </div>
+              <!-- Statut PDF à droite -->
+              <div class="col" style="display:flex;justify-content:flex-end;align-items:center">
+                <div id="cvStatus" class="small muted" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col droite -->
+        <div class="col">
+          <div class="card">
+            <div style="font-weight:700">3) Fiche candidat</div>
+
+            <div class="grid2">
+              <div><label for="f-poste">Poste recherché (50 caractères max)</label>
+                <input id="f-poste" type="text" maxlength="50" placeholder="ex. Animateur centre de loisirs"/>
+              </div>
+              <div><label for="f-prenom">Prénom</label><input id="f-prenom" type="text"/></div>
+              <div><label for="f-dob">Date de naissance</label><input id="f-dob" type="date"/></div>
+              <div><label for="f-cp">Code postal</label><input id="f-cp" type="text" maxlength="10"/></div>
+              <div><label for="f-ville">Ville</label><input id="f-ville" type="text"/></div>
+              <div><label for="f-pays">Pays</label><input id="f-pays" type="text" placeholder="France"/></div>
+            </div>
+
+            <div class="line"></div>
+
+            <!-- Activités (chips) -->
+            <div style="font-weight:700;margin-bottom:6px">Activités (max 5, 40 caractères max)</div>
+            <div class="small muted" style="margin-bottom:8px">Entrée ou virgule pour ajouter.</div>
+            <div id="actWrap" class="chipInput">
+              <div id="actChips" class="chips" aria-live="polite"></div>
+              <input id="actInput" type="text" placeholder="Saisir une activité et Entrée…" maxlength="40"/>
+            </div>
+            <div id="actWarn" class="small muted" style="margin-top:6px"></div>
+
+            <div class="line"></div>
+
+            <!-- Diplômes -->
+            <div style="font-weight:700;margin-bottom:6px">Diplômes animation (max 3 au total)</div>
+            <div class="grid2" id="stdDiplomas"></div>
+            <div class="line"></div>
+            <div style="font-weight:700;margin-bottom:6px">Autres diplômes (20 caractères max)</div>
+            <div id="extraDiplomas" class="list"></div>
+            <div class="row right" style="gap:8px">
+              <button id="btnAddDiploma" class="btn" type="button">+ Ajouter un diplôme</button>
+            </div>
+            <div id="dipWarn" class="small muted" style="margin-top:6px"></div>
+
+            <div class="line"></div>
+
+            <label style="margin:0;display:flex;gap:8px;align-items:center"><input id="f-permis" type="checkbox"/> Permis B</label>
+
+            <div class="line"></div>
+
+            <!-- Disponibilités -->
+            <div style="font-weight:700;margin-bottom:6px">Disponibilités</div>
+            <div class="grid2">
+              <div><label for="f-dispo-start">À partir du</label><input id="f-dispo-start" type="date"/></div>
+              <div><label for="f-dispo-end">Jusqu’au (optionnel)</label><input id="f-dispo-end" type="date"/></div>
+              <div><label for="f-dispo-mode">Période</label>
+                <select id="f-dispo-mode">
+                  <option value="">—</option>
+                  <option value="vacances">Vacances scolaires</option>
+                  <option value="hors_vacances">Hors vacances scolaires</option>
+                  <option value="les_deux">Les deux</option>
+                </select>
+              </div>
+              <div class="small muted" id="dispoInfo" style="align-self:end">
+                Si la date de fin est passée, la dispo n’est plus affichée, mais le CV reste en ligne.
+              </div>
+            </div>
+
+            <div class="line"></div>
+
+            <div class="row" style="gap:8px;align-items:center">
+              <button id="btnSave" class="btn ok" type="button">Enregistrer & passer à l’étape 3</button>
+              <div id="msg" class="small muted"></div>
+            </div>
+            <div id="msgAfterSave" class="small muted" style="margin-top:6px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉTAPE 3 — PRÉSENTATION -->
+    <section id="step3" style="display:none">
+      <div class="cvgrid">
+        <div>
+          <div id="cvView"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <button id="btnEdit" class="btn" type="button">Modifier le CV</button>
+              <button id="btnDelete" class="btn err" type="button">Supprimer</button>
+              <button id="btnWho" class="btn" type="button">
+                Qui a téléchargé mon CV (Total: <span id="whoTotal">0</span> · Nouveaux: <span id="whoNew">0</span>)
+              </button>
+            </div>
+            <div id="whoOut" class="card" style="display:none;margin-top:10px"></div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div style="font-weight:800;margin-bottom:6px">Options payantes</div>
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <button id="buyWho" class="btn" type="button">2,99€ — Qui a téléchargé mon CV</button>
+              <button id="buyTop" class="btn" type="button">4,99€ — En tête de liste toutes les 7h</button>
+              <button id="buyPack" class="btn" type="button">6,99€ — Qui a téléchargé + En tête</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
+    const show = (el, yes=true)=>{ el.style.display = yes ? "" : "none"; };
+    const toast = (msg, ok) => {
+      const t = $('toast'); t.textContent = msg; t.style.display='block';
+      t.style.borderColor = ok===true ? '#16a34a' : ok===false ? '#ef4444' : 'var(--line)';
+      clearTimeout(toast._t); toast._t = setTimeout(()=>{ t.style.display='none'; }, 1700);
+    };
+    const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||"").toLowerCase());
+
+    // ---------- Chips activités (limite 40 car.) ----------
+    const actChips = $('actChips'), actInput = $('actInput'), actWarn = $('actWarn');
+    function renderActChips(){
+      const list = getActivitiesArray();
+      const html = list.map((txt,i)=>`<span class="chip">${esc(txt)} <button data-i="${i}" aria-label="Retirer">×</button></span>`).join('');
+      actChips.innerHTML = html || '';
+    }
+    function getActivitiesArray(){
+      const raw = (actInput.getAttribute('data-value')||'');
+      const arr = raw? JSON.parse(raw) : [];
+      return Array.isArray(arr)? arr : [];
+    }
+    function setActivitiesFromArray(arr){
+      actInput.setAttribute('data-value', JSON.stringify((arr||[]).slice(0,5)));
+      renderActChips();
+    }
+    function pushActivity(txt){
+      let v = (txt||"").trim().replace(/\s+/g,' ');
+      if(!v) return;
+      if(v.length>40){ actWarn.textContent="Max 40 caractères par activité."; return; }
+      const arr = getActivitiesArray();
+      if(arr.includes(v)){ actWarn.textContent="Déjà ajoutée"; return; }
+      if(arr.length >= 5){ actWarn.textContent="Max 5 activités"; return; }
+      arr.push(v); actInput.setAttribute('data-value', JSON.stringify(arr)); actWarn.textContent=""; renderActChips();
+    }
+    actInput.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter'){ e.preventDefault(); pushActivity(actInput.value); actInput.value=''; }
+      else if(e.key===',' ){ e.preventDefault(); pushActivity(actInput.value.replace(/,$/,'')); actInput.value=''; }
+    });
+    actChips.addEventListener('click', (e)=>{
+      const b = e.target.closest('button[data-i]'); if(!b) return;
+      const i = Number(b.getAttribute('data-i')); const arr = getActivitiesArray(); arr.splice(i,1);
+      actInput.setAttribute('data-value', JSON.stringify(arr)); renderActChips();
+    });
+
+    // ---------- Diplômes ----------
+    const stdDiplomasWrap = $('stdDiplomas');
+    const extraWrap = $('extraDiplomas');
+    const dipWarn = $('dipWarn');
+    const STD = ["BAFA","BAFD","BPJEPS","CPJEPS","DEJEPS","DESJEPS"];
+    function renderStdDiplomas(sel={}){
+      stdDiplomasWrap.innerHTML = STD.map(name=>{
+        const val = (sel[name]?.status)||"";
+        return `<div>
+          <label>${esc(name)}</label>
+          <select data-std="${esc(name)}">
+            <option value="">—</option>
+            <option value="en_cours"${val==='en_cours'?' selected':''}>En cours</option>
+            <option value="complet"${val==='complet'?' selected':''}>Complet</option>
+            <option value="equivalence"${val==='equivalence'?' selected':''}>Équivalence</option>
+          </select>
+        </div>`;
+      }).join('');
+    }
+    function addExtraDiplomaRow(v=""){
+      const i = String(Math.random()).slice(2);
+      extraWrap.insertAdjacentHTML('beforeend', `
+        <div class="row" data-extra="${i}" style="gap:6px;align-items:center;margin-top:6px">
+          <input type="text" placeholder="Intitulé du diplôme" value="${esc(v)}" maxlength="20" style="flex:1 1 auto"/>
+          <button class="btn" data-validate="${i}" type="button">✓ Valider</button>
+          <button class="btn" data-remove="${i}" type="button">×</button>
+        </div>`);
+    }
+    extraWrap.addEventListener('click', (e)=>{
+      const vBtn = e.target.closest('[data-validate]');
+      const rBtn = e.target.closest('[data-remove]');
+      if(vBtn){ vBtn.classList.add('ok'); return; }
+      if(rBtn){ const id = rBtn.getAttribute('data-remove'); const row = extraWrap.querySelector(`[data-extra="${id}"]`); if(row) row.remove(); }
+    });
+    function collectDiplomas(){
+      const std = {};
+      stdDiplomasWrap.querySelectorAll('select[data-std]').forEach(s=>{
+        const name = s.getAttribute('data-std'); const status = s.value || "";
+        if(status) std[name] = { name, status };
+      });
+      const extras = [];
+      extraWrap.querySelectorAll('[data-extra]').forEach(row=>{
+        const inp = row.querySelector('input[type="text"]');
+        const ok = row.querySelector('[data-validate]').classList.contains('ok');
+        const name = (inp.value||"").trim();
+        if(ok && name) extras.push({ name, status:"" });
+      });
+      const flat = [...Object.values(std), ...extras].slice(0,3);
+      dipWarn.textContent = flat.length ? "" : "Ajoute au moins un diplôme si possible (optionnel).";
+      return flat;
+    }
+
+    // ---------- State & étapes ----------
+    let state = { emailVerified:false, rotate:0, photo_url:null, file_url:null, candidate:null, email:"", lastPdfName:"" };
+    function goStep(n){
+      show($('step1'), n===1);
+      show($('step2'), n===2);
+      show($('step3'), n===3);
+      if(n===3){
+        const cand = state.candidate || {};
+        if(!cand.photo_url && state.photo_url){ cand.photo_url = state.photo_url; }
+        renderPreview(cand);
+        markLastOpen();
+        refreshWhoCounters().catch(()=>{});
+      }
+    }
+
+    // ---------- Étape 1 ----------
+    $('btnCheckEmail').addEventListener('click', verifyEmail);
+    $('f-email').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); verifyEmail(); } });
+
+    // ---------- Étape 1 ----------
+
+$('btnCheckEmail').addEventListener('click', verifyEmail);
+$('f-email').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); verifyEmail(); } });
+
+$('btnCheckCode')?.addEventListener('click', verifyCode);
+$('btnResendCode')?.addEventListener('click', resendCode);
+
+async function verifyEmail(){
+  const email = $('f-email').value.trim().toLowerCase();
+  if(!validEmail(email)){
+    $('msgEmail').textContent = "Email invalide";
+    return;
+  }
+  $('msgEmail').textContent = "Vérification…";
+  try{
+    const base = (window.API_BASE || "").replace(/\/$/,"");
+    // 1) on regarde si le CV existe d&eacute;j&agrave;
+    let r = await fetch(`${base}/public/cv/exists?email=${encodeURIComponent(email)}`);
+    if(!r.ok) r = await fetch(`${base}/public/cvs/exists?email=${encodeURIComponent(email)}`);
+    if(!r.ok){ $('msgEmail').textContent = "Service indisponible ("+r.status+")"; return; }
+
+    const j = await r.json();
+    state.email = email;
+    if (j.exists) {
+      // CV d&eacute;j&agrave; l&agrave; → on passe direct &agrave; l'&eacute;tape 3
+      state.emailVerified = true;
+      $('existRow').textContent = "Un CV est associé à cet email.";
+      $('msgEmail').textContent = "Email vérifié";
+      await loadCandidate(email);
+      goStep(3);
+    } else {
+      // pas de CV → on doit v&eacute;rifier par code
+      $('existRow').textContent = "Aucun CV trouvé pour cet email. Un code va être envoyé.";
+      await sendCode(email);
+      $('codeWrap').style.display = "";
+      $('msgEmail').textContent = "Code envoyé sur ton email.";
+    }
+
+  }catch(e){
+    $('msgEmail').textContent = "Erreur réseau";
+  }
+}
+
+async function sendCode(email){
+  const base = (window.API_BASE || "").replace(/\/$/,"");
+  try{
+    const r = await fetch(`${base}/public/cv/send-code`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email })
+    });
+    const j = await r.json().catch(()=>({ok:false}));
+    if(!r.ok || !j.ok){
+      $('msgEmail').textContent = "Impossible d'envoyer le code.";
+    } else {
+      $('msgEmail').textContent = "Code envoyé (6 chiffres).";
+    }
+  }catch(e){
+    $('msgEmail').textContent = "Erreur réseau pendant l'envoi du code.";
+  }
+}
+
+async function resendCode(){
+  const email = (state.email||"").trim();
+  if(!email){ $('msgCode').textContent = "Renseigne d'abord ton email."; return; }
+  $('msgCode').textContent = "Renvoi du code…";
+  await sendCode(email);
+}
+
+async function verifyCode(){
+  const email = (state.email||"").trim();
+  const code = $('f-email-code').value.trim();
+  if(!email){ $('msgCode').textContent = "Renseigne d'abord ton email."; return; }
+  if(!/^[0-9]{6}$/.test(code)){ $('msgCode').textContent = "Code &agrave; 6 chiffres attendu."; return; }
+
+  const base = (window.API_BASE || "").replace(/\/$/,"");
+  try{
+    const r = await fetch(`${base}/public/cv/verify-code`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, code })
+    });
+    const j = await r.json().catch(()=>({ok:false}));
+    if(!r.ok || !j.ok){
+      $('msgCode').textContent = j && j.error ? j.error : "Code invalide";
+      return;
+    }
+    // OK → on passe &agrave; la suite
+    state.emailVerified = true;
+    $('msgCode').textContent = "Code validé";
+    goStep(2);
+  }catch(e){
+    $('msgCode').textContent = "Erreur réseau";
+  }
+}
+
+// NOTE: fonction séparée (portée globale du module IIFE)
+async function loadCandidate(email){
+  try{
+    const base = (window.API_BASE || "").replace(/\/$/,"");
+    const r = await fetch(`${base}/public/cv/get?email=`+encodeURIComponent(email));
+    if(!r.ok){ console.warn("cv/get status", r.status); return; }
+    const j = await r.json();
+
+    const cand = j && j.item ? j.item : null;
+    state.candidate = cand;
+
+    const photo = cand?.photo_url || "";
+    setPhotoPreview(photo);
+    state.photo_url = photo || null;
+
+    $('f-poste').value   = cand?.poste_recherche || "";
+    $('f-prenom').value  = cand?.prenom || "";
+    $('f-dob').value     = cand?.date_naissance || "";
+    $('f-cp').value      = cand?.code_postal || "";
+    $('f-ville').value   = cand?.ville || "";
+    $('f-pays').value    = (cand?.pays || "France");
+    $('f-permis').checked= !!cand?.permis_b;
+
+    setActivitiesFromArray(Array.isArray(cand?.activites)? cand.activites : []);
+
+    const dip = Array.isArray(cand?.diplomas) ? cand.diplomas : [];
+    const stdSel = {}; const extras = [];
+    const STD = ["BAFA","BAFD","BPJEPS","CPJEPS","DEJEPS","DESJEPS"];
+    dip.forEach(d=>{
+      const name = (d?.name||"").toUpperCase();
+      if(STD.includes(name)){ stdSel[name] = { status:d?.status||"" }; }
+      else if(d?.name){ extras.push(d.name); }
+    });
+    renderStdDiplomas(stdSel);
+    extras.forEach(n=> addExtraDiplomaRow(n));
+
+    $('f-dispo-start').value = cand?.availability_start || "";
+    $('f-dispo-end').value   = cand?.availability_end || "";
+    $('f-dispo-mode').value  = cand?.availability_mode || "";
+
+    state.file_url = cand?.file_url || null;
+    updatePdfStatus(state.file_url);
+
+    // Si déjà en étape 3, rafraîchir l’aperçu
+    if(document.getElementById('step3').style.display!=='none'){
+      renderPreview(cand || {});
+    }
+  }catch(e){
+    console.error("loadCandidate error", e);
+  }
+}
+
+    // ---------- Photo ----------
+    function applyPreviewRotation(){
+      const img = document.getElementById('photoPreview');
+      if(!img) return;
+      img.style.transform = `rotate(${state.rotate||0}deg)`;
+    }
+    function noteRotation(){
+      const h = document.getElementById('photoHint');
+      if(h) h.textContent = `Rotation: ${state.rotate||0}° (prise en compte à l’enregistrement)`;
+    }
+    function setPhotoPreview(url){
+      const box = $('photoBox'); const img = $('photoPreview');
+      if(url){ img.src = url; img.classList.add('visible'); box.classList.remove('empty'); }
+      else   { img.removeAttribute('src'); img.classList.remove('visible'); box.classList.add('empty'); }
+      applyPreviewRotation(); /* applique l’angle courant à l’aperçu */
+    }
+    $('btnRotateL').onclick = ()=>{
+      state.rotate = ((state.rotate||0) - 90) % 360;
+      if(state.rotate < 0) state.rotate += 360;
+      applyPreviewRotation();
+      noteRotation();
+    };
+    $('btnRotateR').onclick = ()=>{
+      state.rotate = ((state.rotate||0) + 90) % 360;
+      applyPreviewRotation();
+      noteRotation();
+    };
+
+    // Upload fichier
+    $('btnUploadPhoto').onclick = async ()=>{
+      if(!state.emailVerified){ toast("Valide ton email d’abord"); return; }
+      const file = $('f-photo').files?.[0];
+      if(!file){ toast("Choisis une photo ou utilise la caméra"); return; }
+      await uploadPhotoFile(file);
+    };
+
+    async function uploadPhotoFile(file){
+      const fd = new FormData(); fd.append('email', state.email); fd.append('photo', file); fd.append('rotate', String(state.rotate));
+      try{
+        const r = await fetch(`/public/cv/upload-photo`, { method:'POST', body: fd });
+        const j = await r.json();
+        if(!r.ok || !j.ok){ toast("Échec upload photo", false); return; }
+        state.photo_url = j.photo_url;
+        if(state.candidate){ state.candidate.photo_url = j.photo_url; }
+        /* reset angle côté client : le serveur a déjà pivoté l’image retournée */
+        state.rotate = 0;
+        setPhotoPreview(j.photo_url);
+        const h = $('photoHint'); if(h) h.textContent = "Photo enregistrée ✔";
+        toast("Photo enregistrée ✔", true);
+      }catch{ toast("Réseau indisponible"); }
+    }
+
+    // Caméra inline
+    const cam = { stream:null, shot:null };
+    $('btnOpenCam').onclick = async ()=>{
+      const wrap = $('camWrap'); const v = $('camVideo'); const msg = $('camMsg');
+      try{
+        cam.stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment', width:{ideal:800}, height:{ideal:800} }, audio:false });
+        v.srcObject = cam.stream; v.play();
+        wrap.style.display='block'; $('camCanvas').style.display='none'; $('btnCamUse').disabled = true;
+        msg.textContent = "Quand tu es prêt·e, clique sur Capturer.";
+      }catch(e){
+        wrap.style.display='block';
+        msg.textContent = "Caméra indisponible. Tu peux utiliser le champ Fichier.";
+      }
+    };
+    $('btnCamShot').onclick = ()=>{
+      const v=$('camVideo'), c=$('camCanvas');
+      if(!v.srcObject){ $('camMsg').textContent="Caméra inactive."; return; }
+      const size = 800;
+      c.width=size; c.height=size;
+      const ctx = c.getContext('2d');
+      const w=v.videoWidth, h=v.videoHeight, s=Math.min(w,h);
+      ctx.drawImage(v, (w-s)/2, (h-s)/2, s, s, 0, 0, size, size);
+      c.style.display='block';
+      cam.shot = c.toDataURL('image/jpeg', 0.9);
+      $('btnCamUse').disabled = false;
+      $('camMsg').textContent = "Aperçu capturé. Clique « Utiliser cette photo » pour enregistrer.";
+    };
+    $('btnCamUse').onclick = async ()=>{
+      if(!cam.shot){ return; }
+      // dataURL -> blob
+      const res = await fetch(cam.shot); const blob = await res.blob();
+      const file = new File([blob], 'photo.jpg', { type:'image/jpeg' });
+      await uploadPhotoFile(file);
+    };
+    $('btnCamClose').onclick = ()=>{
+      $('camWrap').style.display='none';
+      try{ cam.stream?.getTracks()?.forEach(t=>t.stop()); }catch{}
+      cam.stream=null; cam.shot=null; $('camCanvas').style.display='none'; $('btnCamUse').disabled=true; $('camMsg').textContent="";
+    };
+
+    // ---------- PDF (obligatoire) ----------
+    $('f-cv').addEventListener('change', ()=>{ state.lastPdfName = $('f-cv').files?.[0]?.name || ""; });
+
+    function updatePdfStatus(url){
+      const has = !!url;
+      const status = $('cvStatus');
+      const open = $('cvOpenLink');
+      if(has){
+        const name = state.lastPdfName || "CV.pdf";
+        status.innerHTML = `PDF téléversé&nbsp;: <b>${name}</b> — <span style="color:#22c55e">OK</span>`;
+        open.style.display = "";
+        open.href = url;
+      }else{
+        status.textContent = "";
+        open.style.display = "none";
+        open.href = "#";
+      }
+    }
+
+    $('btnUploadCV').onclick = async ()=>{
+      if(!state.emailVerified){ toast("Valide ton email d’abord"); return; }
+      const file = $('f-cv').files?.[0];
+      if(!file){ toast("Choisis un PDF"); return; }
+      if(file.type!=='application/pdf'){ toast("PDF uniquement"); return; }
+      const fd = new FormData(); fd.append('email', state.email); fd.append('cv', file);
+      try{
+        const r = await fetch(`/public/cv/upload-pdf`, { method:'POST', body: fd });
+        const j = await r.json();
+        if(!r.ok || !j.ok){ toast("Échec upload PDF", false); return; }
+        state.file_url = j.file_url || null;
+        if(state.candidate && state.file_url && !state.candidate.file_url){ state.candidate.file_url = state.file_url; }
+        updatePdfStatus(state.file_url);
+        toast("PDF téléversé ✔", true);
+      }catch{ toast("Réseau indisponible"); }
+    };
+
+    // ---------- Sauvegarde ----------
+    $('btnSave').addEventListener('click', async ()=>{
+      if(!state.emailVerified){ toast("Saisis un email valide d’abord."); return; }
+      if(!state.photo_url){ toast("Photo obligatoire"); return; }
+      if(!state.file_url){ toast("PDF du CV obligatoire"); return; }
+
+      const diplomas = collectDiplomas();
+      const activities = getActivitiesArray();
+
+      const body = {
+        email: state.email,
+        poste_recherche:$('f-poste').value.trim().slice(0,50) || null,
+        prenom:$('f-prenom').value.trim(),
+        date_naissance:$('f-dob').value||null,
+        code_postal:$('f-cp').value.trim()||null,
+        ville:$('f-ville').value.trim()||null,
+        pays:$('f-pays').value.trim()||null,
+        activites:activities,
+        diplomas:diplomas,
+        permis_b:$('f-permis').checked,
+        availability_start:$('f-dispo-start').value||null,
+        availability_end:$('f-dispo-end').value||null,
+        availability_mode:$('f-dispo-mode').value||null
+      };
+
+      try{
+        $('msg').textContent = "Enregistrement…";
+        const r = await fetch(`/public/cv/save`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        const j = await r.json();
+        if(!r.ok || !j.ok){ $('msg').textContent="Échec enregistrement."; return; }
+        $('msg').textContent = "";
+        state.candidate = j.candidate || body;
+
+        if(state.photo_url && !state.candidate.photo_url){ state.candidate.photo_url = state.photo_url; }
+        if(state.file_url  && !state.candidate.file_url ){ state.candidate.file_url  = state.file_url;  }
+
+        goStep(3);
+
+        $('msgAfterSave').textContent="Envoi des liens magiques…";
+        try{
+          const r2 = await fetch(`/public/cv/send-magic-links`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email: state.email})});
+          const j2 = await r2.json().catch(()=>({ok:false}));
+          $('msgAfterSave').textContent = (r2.ok && j2.ok) ? "Liens magiques envoyés (dev)." : "Impossible d’envoyer les liens magiques.";
+        }catch{ $('msgAfterSave').textContent = "Impossible d’envoyer les liens magiques."; }
+
+      }catch{
+        $('msg').textContent = "Réseau indisponible";
+      }
+    });
+
+    // ---------- Étape 3 : rendu + actions ----------
+    function fr(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)? String(iso) : d.toLocaleDateString('fr-FR'); }
+    function ageFromBirth(dateStr){
+      if(!dateStr) return null;
+      const d = new Date(dateStr), now = new Date();
+      if(isNaN(d)) return null;
+      let a = now.getFullYear()-d.getFullYear();
+      const m = now.getMonth()-d.getMonth(); if(m<0 || (m===0 && now.getDate()<d.getDate())) a--;
+      return a>=0 && a<140 ? a : null;
+    }
+    const DISPOMAP = { "vacances":"Vacances scolaires", "hors_vacances":"Hors vacances scolaires", "les_deux":"Les deux" };
+    function renderPreview(c){
+      const photo = (c.photo_url||"").trim();
+      const age = ageFromBirth(c.date_naissance);
+      const loc = [c.ville, c.code_postal, c.pays||"France"].filter(Boolean).join(" · ");
+
+      // Diplômes avec statut
+      const dip = Array.isArray(c.diplomas)
+        ? c.diplomas.map(d=>{
+            const name = (d?.name||"").toString();
+            const st = (d?.status||"").toString();
+            return st ? `${name} (${st.replace('_',' ')})` : name;
+          }).filter(Boolean).join(", ")
+        : (c.diplomas||"");
+
+      const act = (Array.isArray(c.activites)? c.activites.join(", ") : (c.activities||""));
+
+      // Dispos avec mode
+      const dates = [fr(c.availability_start), fr(c.availability_end)].filter(Boolean).join(" → ");
+      const modeLabel = DISPOMAP[c.availability_mode||""] || "";
+      const avail = [modeLabel, dates].filter(Boolean).join(" · ");
+
+      const updated = c.updated_at || c.created_at;
+
+      const html = `
+        <article class="cvcard">
+          <div class="cvphoto ${photo?'':'empty'}">
+            ${photo ? `<img src="${esc(photo)}" alt="Photo de ${esc(c.prenom||'candidat')}">` : ``}
+          </div>
+          <div class="pad">
+            ${updated ? `<div class="dim" style="font-size:12px">CV actualisé ${new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium', timeStyle:'short'}).format(new Date(updated))}</div>` : ``}
+            <div style="margin-top:6px">
+              <span class="title">${esc(c.prenom||"")}</span>${age!=null?` · ${age} ans`:""}
+            </div>
+            <div class="dim">${esc(loc)}</div>
+            ${dip ? `<div><b>Diplômes :</b> ${esc(dip)}</div>` : ``}
+            ${act ? `<div><b>Activités :</b> ${esc(act)}</div>` : ``}
+            ${c.permis_b ? `<div><b>Permis B</b></div>` : ``}
+            ${avail ? `<div style="margin-top:4px"><b>Disponibilités :</b> ${esc(avail)}</div>` : ``}
+            ${c.file_url ? `<div style="margin-top:8px;text-align:center"><a href="${esc(c.file_url)}" target="_blank" rel="noopener" class="btn">Ouvrir le PDF du CV</a></div>` : ``}
+          </div>
+        </article>
+      `;
+      $('cvView').innerHTML = html;
+    }
+
+    $('btnEdit').onclick = ()=>{ goStep(2); };
+    $('btnDelete').onclick = async ()=>{
+      if(!state.emailVerified){ toast("Email manquant"); return; }
+      if(!confirm("Confirmer la suppression de ton CV ?")) return;
+      try{
+        const r = await fetch(`/public/cv/delete`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: state.email }) });
+        const j = await r.json();
+        if(!r.ok || !j.ok){ toast("Suppression impossible", false); return; }
+        toast("CV supprimé ✔", true);
+        state.candidate = null; state.file_url=null; state.photo_url=null;
+        setPhotoPreview(null);
+        $('cvView').innerHTML = "";
+        $('whoOut').style.display = "none"; $('whoOut').innerHTML="";
+        $('whoTotal').textContent = "0"; $('whoNew').textContent = "0";
+        updatePdfStatus(null);
+        goStep(1);
+      }catch{ toast("Réseau indisponible"); }
+    };
+
+    // ---------- Qui a téléchargé (premium gating) ----------
+    function lastOpenKey(){ return `cv_last_open__${state.email||''}`; }
+    function getLastOpen(){ try{ const v = localStorage.getItem(lastOpenKey()); return v ? new Date(v) : null; }catch{ return null; } }
+    function markLastOpen(){ try{ localStorage.setItem(lastOpenKey(), new Date().toISOString()); }catch{} }
+
+    let hasWhoPremium = null; // cache soft
+    async function checkWhoPremium() {
+      if (!state.email) return false;
+      if (hasWhoPremium !== null) return hasWhoPremium;
+      try {
+        const r = await fetch(`/public/cv/who-downloaded?email=` + encodeURIComponent(state.email), { method: 'GET' });
+        if (r.status === 200) { hasWhoPremium = true; return true; }
+        if (r.status === 402) { hasWhoPremium = false; return false; }
+        hasWhoPremium = false; return false;
+      } catch { hasWhoPremium = false; return false; }
+    }
+    function nudgePremiumCTA() {
+      const box = $('whoOut');
+      if (box) {
+        box.style.display = '';
+        box.innerHTML = `
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:6px">Fonction premium</div>
+            <div class="small muted" style="margin-bottom:8px">
+              Active « Qui a téléchargé mon CV » pour voir immédiatement la liste des employeurs.
+            </div>
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <button id="ctaWho" class="btn">2,99€ — Activer maintenant</button>
+            </div>
+          </div>`;
+        const cta = document.getElementById('ctaWho');
+        if (cta) cta.onclick = () => { const b = $('buyWho'); if (b) b.click(); };
+      }
+      const buy = $('buyWho');
+      if (buy) {
+        buy.classList.add('pulse');
+        buy.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(()=> buy.classList.remove('pulse'), 5000);
+        buy.focus?.();
+      }
+    }
+
+    $('btnWho').onclick = async ()=>{
+      if (!state.emailVerified) { toast("Valide ton email d’abord."); return; }
+      const ok = await checkWhoPremium();
+      if (ok) {
+        const u = new URL('/public/page-telechargements.html', location.origin);
+        u.searchParams.set('email', state.email);
+        location.href = u.pathname + '?' + u.searchParams.toString();
+        return;
+      }
+      nudgePremiumCTA();
+      toast("Fonction premium requise", false);
+    };
+
+    async function refreshWhoCounters(showList=false){
+      if(!state.email){ $('whoTotal').textContent="0"; $('whoNew').textContent="0"; return; }
+      try{
+        const r = await fetch(`/public/cv/who-downloaded?email=`+encodeURIComponent(state.email));
+        if(r.status===402){
+          $('whoTotal').textContent = "0";
+          $('whoNew').textContent = "0";
+          if(showList){
+            $('whoOut').innerHTML = `<div class="card">Fonction payante. Active « Qui a téléchargé mon CV » pour voir les employeurs.</div>`;
+            $('whoOut').style.display = '';
+          }
+          return;
+        }
+        const j = await r.json();
+        const items = Array.isArray(j.items) ? j.items : [];
+        const total = items.length;
+
+        const last = getLastOpen();
+        const news = last ? items.filter(x => {
+          const d = x && x.downloaded_at ? new Date(x.downloaded_at) : null;
+          return d && d > last;
+        }).length : total;
+
+        $('whoTotal').textContent = String(total);
+        $('whoNew').textContent = String(news);
+
+        if(showList){
+          if(!items.length){
+            $('whoOut').innerHTML = `<div class="card">Aucun téléchargement enregistré.</div>`;
+          }else{
+            $('whoOut').innerHTML = items.map(x=>{
+              const d = new Date(x.downloaded_at);
+              const when = new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium', timeStyle:'short'}).format(d);
+              const off = x.offer_title ? `— « ${esc(x.offer_title)} »` : "";
+              return `<div class="card" style="margin-top:8px">
+                <div><b>${esc(x.employer_name||x.recruiter_email||'Employeur')}</b> ${off}</div>
+                <div class="small muted">${when}</div>
+              </div>`;
+            }).join('');
+          }
+          $('whoOut').style.display = '';
+        }
+      }catch{
+        $('whoTotal').textContent = "0";
+        $('whoNew').textContent = "0";
+        if(showList){ $('whoOut').innerHTML = `<div class="card">Erreur réseau.</div>`; $('whoOut').style.display = ''; }
+      }
+    }
+
+    // ---------- Paiements ----------
+    async function startCheckout(product){
+      if(!state.emailVerified){toast("Saisis un email valide d’abord.");return;}
+      try{
+        const r=await fetch(`/public/cv/checkout`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email: state.email, product})});
+        const j=await r.json(); if(!r.ok||!j.ok||!j.url){toast("Paiement indisponible.");return;}
+        location.href=j.url;
+      }catch{toast("Réseau indisponible");}
+    }
+    $('buyWho').onclick=()=>startCheckout("WHO_DL");
+    $('buyTop').onclick=()=>startCheckout("TOP");
+    $('buyPack').onclick=()=>startCheckout("WHO_DL_PLUS_TOP");
+
+    // ---------- INIT ----------
+    window.addEventListener('DOMContentLoaded',()=>{
+      setActivitiesFromArray([]); renderStdDiplomas({}); renderActChips();
+      $('btnAddDiploma').addEventListener('click', ()=> addExtraDiplomaRow());
+
+      const qs = new URLSearchParams(location.search);
+      const e = qs.get('email');
+      if(e && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ $('f-email').value = e.toLowerCase(); verifyEmail(); }
+      else{ setPhotoPreview(null); }
+    });
+  })();
+  </script>
+</body>
+</html>

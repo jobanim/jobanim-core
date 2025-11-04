@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CV-thèque — Recherche simple</title>
+<meta name="theme-color" content="#0b0f19" />
+<style>
+  :root{
+    --bg:#0b0f19; --panel:#101626; --ink:#e5e7eb; --muted:#9aa4b2;
+    --line:#1e2639; --accent:#60a5fa; --ok:#22c55e; --warn:#f59e0b; --btn:#1f2a44;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+
+  /* Largeur alignée sur page-offres */
+  .wrap{max-width:1200px;margin:0 auto;padding:20px}
+
+  .header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .header h1{margin:0;font-size:18px;font-weight:900}
+  .muted{color:var(--muted)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  /* Recherche */
+  .search{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .searchbar{display:flex;gap:10px;align-items:center}
+  .search input{flex:1 1 420px;min-width:220px;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d1322;color:var(--ink)}
+  .search button{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#1f2a44;color:var(--ink);font-weight:800;cursor:pointer}
+  .help{font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* Historique */
+  .historyHead{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .history{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag{padding:6px 8px;border:1px solid var(--line);background:#11172a;color:var(--ink);
+    border-radius:999px;cursor:pointer;font-size:12px;font-weight:800}
+  .tag:hover{background:#15203a}
+  .link{color:var(--accent);text-decoration:none;cursor:pointer}
+
+  /* Meta + Grille CV — 5 colonnes sur desktop */
+  .meta{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 8px;gap:10px;flex-wrap:wrap}
+  .grid{display:grid;gap:12px}
+  @media (min-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (min-width:840px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media (min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+  @media (min-width:1180px){.grid{grid-template-columns:repeat(5,1fr)}} /* <= objectif : 5 CV */
+
+  .card{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .photo{width:100%;aspect-ratio:1/1;background:#0d1322}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block;border-bottom:1px solid var(--line)}
+  .pad{padding:10px 12px}
+  .badge{display:inline-flex;gap:8px;align-items:center;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:900}
+  .badge.new{background:var(--ok);color:#08130b}
+  .title{font-weight:900}
+  .line{font-size:13px;color:var(--ink)}
+  .dim{color:var(--muted)}
+  .btn-check{display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:12px;border:0;border-top:1px solid var(--line);background:#1b253f;color:var(--ink);
+    font-weight:900;cursor:pointer}
+  .btn-check input{width:22px;height:22px;accent-color:#e5e7eb;cursor:pointer}
+
+  /* Barre de téléchargement alignée au conteneur */
+  .sticky{position:fixed;left:0;right:0;bottom:0;background:#0c1222;border-top:1px solid var(--line);display:none}
+  .sticky-inner{max-width:1200px;margin:0 auto;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#1f2a44;color:#e5e7eb;font-weight:800;cursor:pointer}
+  .btn.primary{background:#2563eb;border-color:#1d4ed8}
+  .btn.success{background:#22c55e;border-color:#16a34a;color:#0b0f19}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0c1222;border:1px solid var(--line);color:#e5e7eb;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
+/* --- Fix responsive searchbar --- */
+.searchbar{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;           /* autorise le retour à la ligne */
+}
+
+/* l’input peut rétrécir et occuper toute la ligne si nécessaire */
+.searchbar input{
+  flex:1 1 280px;           /* base 280px, mais peut descendre */
+  min-width:0;              /* évite les débordements à cause du contenu */
+  width:100%;               /* pleine largeur disponible */
+}
+
+/* les boutons gardent leur taille auto par défaut */
+.searchbar button{
+  flex:0 0 auto;
+  white-space:nowrap;       /* évite la casse du label */
+}
+
+/* Petits écrans : on met l’input sur 100%, puis les deux boutons à 50% chacun */
+@media (max-width:520px){
+  .searchbar{ gap:8px; }
+  .searchbar input{
+    flex:1 1 100%;
+  }
+  .searchbar button{
+    flex:1 1 calc(50% - 4px);
+    text-align:center;
+  }
+}
+
+/* Ultra petits écrans : les boutons passent en pile (100% chacun) */
+@media (max-width:360px){
+  .searchbar button{
+    flex:1 1 100%;
+  }
+}
+/* Harmonise la nav comme sur page-offres */
+#site-nav a{
+  text-decoration:none;
+  padding:8px 10px;
+  border-radius:10px;
+  border:1px solid #1f2a44;
+  background:#0b1020;
+  color:#e6ebf3;
+  font-weight:800;
+}
+/* Kill-switch vieux boutons notif */
+button[onclick^="enablePush"],
+button[onclick^="saveCurrentSearch"],
+button[onclick^="markAllRead"] { display:none !important; }
+</style>
+</head>
+<body>
+<!-- === BANDEAU MENU FIXE — Safe Mode (inline) === -->
+<div id="site-nav" style="
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+  padding:10px 14px;background:#0e152b;border-bottom:1px solid #1f2a44;color:#e6ebf3;
+  font:14px/1.2 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+  <div style="margin-left:0;font-size:12px;color:#9aa4b2;display:none">Jobanim</div>
+  <a href="/page-cvs.html" data-nav="cvs" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">CV’s</a>
+  <a href="/page-offres.html" data-nav="offres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">OFFRES</a>
+  <a href="/page-depot-cv.html" data-nav="moncv" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MON CV</a>
+  <a href="/page-depot-offre.html" data-nav="mesoffres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MES OFFRES</a>
+  <a href="/public/" class="menu-link">Notifications <span id="badge-notifs">0</span></a>
+</div>
+<script>
+(() => {
+  // 1) Anti-recouvrement
+  const nav = document.getElementById('site-nav');
+  const padTop = nav ? (nav.getBoundingClientRect().height + 8) : 60;
+  document.documentElement.style.scrollPaddingTop = padTop + 'px';
+  document.body.style.paddingTop = padTop + 'px';
+
+  // 2) Page active
+  const path = location.pathname.toLowerCase();
+  const map = [
+  { key: 'cvs',        test: p => p.includes('page-cvs') },
+  // D'abord MES OFFRES (doit gagner face aux URLs contenant "offre")
+  { key: 'mesoffres',  test: p => p.includes('page-depot-offre') || p.includes('page-postulants') },
+  // Puis OFFRES (page publique uniquement)
+  { key: 'offres',     test: p => p.includes('page-offres') },
+  // Et MON CV (inclut téléchargements)
+  { key: 'moncv',      test: p => p.includes('page-depot-cv') || p.includes('page-telechargements') }
+];
+
+  const active = map.find(m => m.test(path))?.key;
+  if (active) {
+    const el = nav.querySelector(`[data-nav="${active}"]`);
+    if (el) {
+      el.style.background = '#2563eb';
+      el.style.borderColor = '#1d4ed8';
+      el.style.color = '#0b0f19';
+    }
+  }
+
+  // 3) Propager l'email vers "MON CV" si connu
+  const qs = new URLSearchParams(location.search);
+  const email = (qs.get('email')||'').trim().toLowerCase();
+  if (email) { try { localStorage.setItem('ja_cur_email', email); } catch {} }
+  try {
+    const stored = localStorage.getItem('ja_cur_email');
+    if (stored) {
+      const link = nav.querySelector('[data-nav="moncv"]');
+      if (link && !link.href.includes('?email=')) {
+        const u = new URL(link.href, location.origin);
+        u.searchParams.set('email', stored);
+        link.href = u.pathname + u.search;
+      }
+    }
+  } catch {}
+})();
+</script>
+<!-- === /BANDEAU FIXE === -->
+  <div class="wrap">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h1 class="title" style="margin:0">CVs</h1>
+          <p class="sub" style="margin:4px 0 0">Saisis librement : <b>31000</b> (CP), <b>31</b> (dept), <b>France</b> (pays),
+          <b>Danse</b>/<b>Grands jeux</b>/<b>Peinture</b> (activités),
+          <b>BAFA</b>/<b>BPJEPS</b> (diplômes), <b>&gt;18 &lt;35</b> (âge).
+          Combine : <b>31 Danse</b> ou <b>France Peinture</b>.</p>
+        </div>
+      </div>
+    <div class="space"></div>
+    
+      <!-- Recherche simplifiée -->
+      <form id="simpleSearch" class="search" autocomplete="off">
+        <div class="searchbar">
+          <input id="q"
+            placeholder="Ex : 31000 · 31 · France · Danse · Grands jeux · Peinture · >18 <35 — combine : 31 Danse"
+            aria-label="Rechercher par code postal, département, pays, activités, diplômes, âge" />
+          <button type="submit" aria-label="Lancer la recherche">Rechercher</button>
+        </div>
+        <div class="historyHead">
+          <div class="muted" style="font-size:12px">Historique de recherche</div>
+          <span id="clearHistory" class="link" style="font-size:12px">Effacer</span>
+        </div>
+        <div id="history" class="history" aria-live="polite"></div>
+      </form>
+      <!-- [BEGIN] Bouton suivi recherche (CVs) -->
+<div id="notifWrap" style="display:flex;gap:8px;align-items:center;margin:12px 0">
+  <button id="btnNotif" type="button" class="btn" aria-live="polite">🔔 Alerte sur cette recherche</button>
+  <span id="notifState" class="muted"></span>
+</div>
+<!-- [END] Bouton suivi recherche (CVs) -->
+      <div class="meta">
+        <div id="resultCount" class="muted">0 CV</div>
+      
+        <div id="statusMsg" class="muted"></div>
+      </div>
+
+      <div id="grid" class="grid" aria-live="polite"></div>
+
+      <div style="display:flex;justify-content:center;margin:14px 0 80px">
+        <button id="btnMore" class="btn" style="display:none">Voir plus</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Barre de téléchargement -->
+  <div id="dlbar" class="sticky">
+    <div class="sticky-inner">
+      <div id="selCount" style="font-weight:900">0 CV sélectionné</div>
+      <div class="row">
+        <button id="btnDownload" class="btn success">Télécharger la sélection</button>
+        <button id="btnClearSel" class="btn">Vider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal d’info (email + offre) -->
+  <div id="modal" style="position:fixed;inset:0;background:rgba(3,6,15,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:20">
+    <div style="max-width:560px;width:100%;background:#0c1222;border:1px solid var(--line);border-radius:14px;overflow:hidden">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:900">Télécharger (ZIP)</div>
+        <button id="modalClose" class="btn" style="padding:6px 10px">×</button>
+      </div>
+      <div style="padding:14px">
+        <div class="muted" style="margin-bottom:10px">
+          <b>Pour télécharger gratuitement les CV, tu dois avoir une offre active.</b>
+        </div>
+        <form id="dlForm">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input id="dlEmail" type="email" required placeholder="Ton email recruteur" style="flex:1 1 260px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0b1020;color:#e5e7eb">
+            <button type="submit" class="btn success">Vérifier & Télécharger</button>
+          </div>
+          <div id="dlMsg" class="muted" style="margin-top:8px"></div>
+          <div style="text-align:center;margin-top:12px;">
+            <a href="/page-depot-offre.html" class="btn primary" target="_blank" rel="noopener">Dépose une offre</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const API_BASE = window.location.origin;   // suit le port courant (8082, 8083, etc.)
+
+  // ---------- STATE ----------
+  let page = 0, loading = false, loaded = 0;
+  let currentFilters = { q:"", cp:"", dep:"", pays:"", diploma:"", age_min:"", age_max:"" };
+  const selection = new Map();
+  const MAX_HISTORY = 12;
+
+  // ---------- DOM ----------
+  const grid = document.getElementById('grid');
+  const resultCount = document.getElementById('resultCount');
+  const statusMsg = document.getElementById('statusMsg');
+  const btnMore = document.getElementById('btnMore');
+
+  const form = document.getElementById('simpleSearch');
+  const input = document.getElementById('q');
+  const historyWrap = document.getElementById('history');
+  const clearHistoryBtn = document.getElementById('clearHistory');
+
+  const dlbar = document.getElementById('dlbar');
+  const selCount = document.getElementById('selCount');
+  const btnDownload = document.getElementById('btnDownload');
+  const btnClearSel = document.getElementById('btnClearSel');
+
+  const modal = document.getElementById('modal');
+  const modalClose = document.getElementById('modalClose');
+  const dlForm = document.getElementById('dlForm');
+  const dlEmail = document.getElementById('dlEmail');
+  const dlMsg = document.getElementById('dlMsg');
+
+  const toast = document.getElementById('toast');
+  function showToast(msg, ok=true){
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    toast.style.borderColor = ok? 'rgba(34,197,94,.5)' : 'rgba(245,158,11,.6)';
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=>toast.style.display='none', 2200);
+  }
+
+  // ---------- UTILS ----------
+  const esc = s => (s==null ? "" : String(s))
+    .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;").replaceAll("'","&#39;");
+
+  function computeAge(d){
+    if(!d) return null;
+    const dt = new Date(d); if (isNaN(dt)) return null;
+    const now = new Date();
+    let a = now.getFullYear() - dt.getFullYear();
+    const m = now.getMonth() - dt.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < dt.getDate())) a--;
+    return a >= 0 ? a : null;
+  }
+  function isNew(created_at){
+    if(!created_at) return false;
+    const t = new Date(created_at).getTime();
+    return Number.isFinite(t) && (Date.now()-t) <= 3*24*3600*1000;
+  }
+  function timeAgo(iso){
+    if(!iso) return "";
+    const t = new Date(iso).getTime(); if(!Number.isFinite(t)) return "";
+    const s = Math.max(0, Math.floor((Date.now()-t)/1000));
+    if(s < 60) return "il y a quelques secondes";
+    const m = Math.floor(s/60);
+    if(m < 60) return m===1 ? "il y a 1 minute" : `il y a ${m} minutes`;
+    const h = Math.floor(m/60);
+    if(h < 24) return h===1 ? "il y a 1 heure" : `il y a ${h} heures`;
+    const d = Math.floor(h/24);
+    if(d < 365) return d===1 ? "il y a 1 jour" : `il y a ${d} jours`;
+    const y = Math.min(100, Math.floor(d/365));
+    return y===1 ? "il y a 1 an" : `il y a ${y} ans`;
+  }
+
+  function diplomasText(diplomas){
+    if(!Array.isArray(diplomas) || !diplomas.length) return "";
+    return diplomas.map(d=>{
+      if(typeof d === "string") return d;
+      if(d && typeof d === "object"){
+        const n = d.name ?? d.label ?? "";
+        const y = d.year ?? d.annee ?? "";
+        const st = d.status ?? d.statut ?? d.detail ?? "";
+        return [n, y, st].filter(Boolean).join(" ");
+      }
+      return "";
+    }).filter(Boolean).join(", ");
+  }
+  function activitiesText(a){ return (Array.isArray(a) && a.length) ? a.join(", ") : ""; }
+  function placeholderImg(){
+    return "data:image/svg+xml;utf8,"+encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'>
+         <rect width='100%' height='100%' fill='#0d1322'/>
+         <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'
+               fill='#223055' font-size='16' font-family='Arial'>Photo</text>
+       </svg>`
+    );
+  }
+
+  // Dispo : masquer totalement si date de fin passée
+  function availabilityText(c){
+    const end = c.availability_end ? new Date(c.availability_end) : null;
+    if(end && !isNaN(end) && end.getTime() < Date.now()){
+      return "";
+    }
+    const start = c.availability_start ? new Date(c.availability_start) : null;
+    const mode  = c.availability_mode || "";
+    const any   = start || end || mode;
+    if(!any) return "";
+
+    const f = (dt)=> dt.toLocaleDateString('fr-FR');
+    let core = "";
+    if(start && end) core = `du ${f(start)} au ${f(end)}`;
+    else if(start)   core = `à partir du ${f(start)}`;
+    else if(end)     core = `jusqu’au ${f(end)}`;
+
+    const modeTxt = mode==="vacances" ? " (Vacances scolaires)"
+                 : mode==="hors_vacances" ? " (Hors vacances)"
+                 : mode==="les_deux" ? " (Vacances & hors vacances)"
+                 : "";
+    return [core||"Disponibilités communiquées", modeTxt].join("");
+  }
+
+  // ---------- PARSER ----------
+  function parseSimpleQuery(raw){
+    const out = { q:[], cp:"", dep:"", pays:"", diploma:"", age_min:"", age_max:"" };
+    if(!raw) return out;
+
+    const tokens = raw.split(/\s+/).map(t=>t.trim()).filter(Boolean);
+    const knownDipl = ["BAFA","BAFD","BPJEPS","DEJEPS","CPJEPS","STAPS"];
+    const knownCountries = ["france","suisse","belgique","espagne","italie","luxembourg","allemagne","canada","maroc","tunisie"];
+
+    for(const tokRaw of tokens){
+      const tok = tokRaw;
+      const low = tokRaw.toLowerCase();
+
+      let m;
+      if(m = tok.match(/^([<>]=?)(\d{1,2})$/)){
+        const n = parseInt(m[2],10);
+        if(m[1].startsWith(">")) out.age_min = String(Math.max(n, 0));
+        else out.age_max = String(Math.max(n, 0));
+        continue;
+      }
+      if(m = tok.match(/^(\d{1,2})-(\d{1,2})$/)){
+        out.age_min = String(parseInt(m[1],10));
+        out.age_max = String(parseInt(m[2],10));
+        continue;
+      }
+      if(/^\d{5}$/.test(tok)) { out.cp = tok; continue; }
+      if(!out.cp && /^\d{2}$/.test(tok)) { out.dep = tok; continue; }
+      if(knownDipl.includes(tok.toUpperCase())) { out.diploma = tok; continue; }
+      if(knownCountries.includes(low)) { out.pays = tok; continue; }
+      out.q.push(tok);
+    }
+    return {
+      q: out.q.join(" ").trim(),
+      cp: out.cp, dep: out.dep, pays: out.pays, diploma: out.diploma,
+      age_min: out.age_min, age_max: out.age_max
+    };
+  }
+
+  // ---------- HISTORIQUE ----------
+  function loadHistory(){
+    try{
+      const raw = localStorage.getItem('cv_search_history');
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    }catch{ return []; }
+  }
+  function saveHistory(list){
+    try{ localStorage.setItem('cv_search_history', JSON.stringify(list.slice(0,12))); }catch{}
+  }
+  function pushHistory(queryStr){
+    const list = loadHistory();
+    const q = queryStr.trim();
+    if(!q) return;
+    const existIdx = list.findIndex(x => x.toLowerCase() === q.toLowerCase());
+    if(existIdx >= 0) list.splice(existIdx,1);
+    list.unshift(q);
+    saveHistory(list);
+    renderHistory();
+  }
+  function renderHistory(){
+    const list = loadHistory();
+    const html = list.map(q => `<span class="tag" data-q="${esc(q)}">${esc(q)}</span>`).join('');
+    document.getElementById('history').innerHTML = html || `<span class="muted" style="font-size:12px">Aucune recherche récente</span>`;
+  }
+  document.getElementById('history').addEventListener('click', (e)=>{
+    const b = e.target.closest('[data-q]');
+    if(!b) return;
+    input.value = String(b.getAttribute('data-q')||"");
+    submitSearch();
+  });
+  document.getElementById('clearHistory').addEventListener('click', ()=>{
+    saveHistory([]);
+    renderHistory();
+    showToast("Historique effacé");
+  });
+
+  // ---------- RENDER DES CARTES ----------
+  function renderCard(c){
+    const age = (typeof c.age === "number") ? c.age : computeAge(c.date_naissance);
+    const loc = [c.ville, c.code_postal, c.pays].filter(Boolean).join(" · ");
+    const dip = diplomasText(c.diplomas);
+    const act = activitiesText(c.activites);
+    const avail = availabilityText(c);
+    const updated = timeAgo(c.updated_at || c.created_at);
+
+    return `
+      <article class="card" data-id="${esc(c.id)}">
+        <div class="photo">
+          <img src="${esc(c.photo_url || placeholderImg())}" alt="Photo de ${esc(c.prenom||'candidat')}" />
+        </div>
+        <div class="pad">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            ${isNew(c.created_at) ? `<div class="badge new">Nouveau CV</div>` : ``}
+            ${updated ? `<div class="dim" style="font-size:12px">CV actualisé ${esc(updated)}</div>` : ``}
+          </div>
+
+          <div class="line" style="margin-top:6px">
+            <span class="title">${esc(c.prenom || "")}</span>${age!=null ? ` · ${age} ans` : ``}
+          </div>
+
+          <div class="line dim">${esc(loc)}</div>
+
+          ${dip ? `<div class="line"><b>Diplômes :</b> ${esc(dip)}</div>` : ``}
+          ${act ? `<div class="line"><b>Activités :</b> ${esc(act)}</div>` : ``}
+          ${c.permis_b ? `<div class="line"><b>Permis B</b></div>` : ``}
+          ${avail ? `<div class="line" style="margin-top:6px"><b>Disponibilités :</b> ${esc(avail)}</div>` : ``}
+        </div>
+
+        <label class="btn-check">
+          <input type="checkbox" class="cv-select" data-id="${esc(c.id)}">
+          <span>&#10004; Télécharger ce CV</span>
+        </label>
+      </article>
+    `;
+  }
+
+  function updateSelBar(){
+    const n = selection.size;
+    document.getElementById('dlbar').style.display = n>0 ? 'block' : 'none';
+    document.getElementById('selCount').textContent = n===1 ? "1 CV sélectionné" : `${n} CV sélectionnés`;
+  }
+
+  // ---------- FETCH ----------
+  async function fetchCVs({append=false}={}){
+    if(loading) return;
+    loading = true;
+    statusMsg.textContent = "Chargement…";
+    btnMore.style.display = 'none';
+
+    try{
+      const u = new URL(`${API_BASE}/public/cvs`);
+      const limit = 35;
+      u.searchParams.set('size', String(limit));
+      u.searchParams.set('page', String(page));
+
+      if(currentFilters.q) u.searchParams.set('q', currentFilters.q);
+      if(currentFilters.cp) u.searchParams.set('cp', currentFilters.cp);
+      if(currentFilters.dep) u.searchParams.set('dep', currentFilters.dep);
+      if(currentFilters.pays) u.searchParams.set('pays', currentFilters.pays);
+      if(currentFilters.diploma) u.searchParams.set('diploma', currentFilters.diploma);
+      if(currentFilters.age_min) u.searchParams.set('age_min', currentFilters.age_min);
+      if(currentFilters.age_max) u.searchParams.set('age_max', currentFilters.age_max);
+
+      const res = await fetch(u.toString());
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      const data = await res.json();
+      const items = Array.isArray(data.items) ? data.items : [];
+
+      if(!append){ grid.innerHTML = ''; loaded = 0; selection.clear(); updateSelBar(); }
+
+      const html = items.map(renderCard).join('');
+      grid.insertAdjacentHTML('beforeend', html);
+      loaded += items.length;
+      resultCount.textContent = loaded ? `${loaded} CV` : 'Aucun CV';
+      statusMsg.textContent = '';
+
+      btnMore.style.display = (items.length === limit) ? 'inline-block' : 'none';
+    }catch(e){
+      console.error(e);
+      statusMsg.textContent = "Erreur de chargement.";
+      showToast("Impossible de charger les CV", false);
+    }finally{
+      loading = false;
+    }
+  }
+
+  // ---------- EVENTS ----------
+  function submitSearch(){
+    const raw = input.value.trim();
+    currentFilters = parseSimpleQuery(raw);
+    pushHistory(raw);
+    page = 0;
+    fetchCVs({append:false});
+  }
+
+  form.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    submitSearch();
+  });
+
+  btnMore.addEventListener('click', ()=>{
+    page += 1;
+    fetchCVs({append:true});
+  });
+
+  grid.addEventListener('change', (e)=>{
+    const cb = e.target.closest('input.cv-select[data-id]');
+    if(!cb) return;
+    const card = cb.closest('.card');
+    const id = cb.getAttribute('data-id');
+    if(cb.checked){
+      const prenom = card.querySelector('.title')?.textContent || "";
+      selection.set(id, { id, prenom });
+    }else{
+      selection.delete(id);
+    }
+    updateSelBar();
+  });
+
+  document.getElementById('btnClearSel').addEventListener('click', ()=>{
+    selection.clear();
+    grid.querySelectorAll('input.cv-select').forEach(cb=>cb.checked=false);
+    updateSelBar();
+  });
+
+  function openModal(){ document.getElementById('modal').style.display='flex'; setTimeout(()=>document.getElementById('dlEmail').focus(), 50); }
+  function closeModal(){ document.getElementById('modal').style.display='none'; }
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modal').addEventListener('click', (e)=>{ if(e.target===document.getElementById('modal')) closeModal(); });
+
+  document.getElementById('btnDownload').addEventListener('click', async ()=>{
+    const ids = Array.from(selection.keys());
+    if(ids.length===0){ showToast("Sélectionne au moins un CV", false); return; }
+    openModal();
+    document.getElementById('dlMsg').textContent = "Saisis ton email pour vérifier la présence d’une offre active.";
+  });
+
+  document.getElementById('dlForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const email = document.getElementById('dlEmail').value.trim().toLowerCase();
+    const ids = Array.from(selection.keys());
+    const dlMsg = document.getElementById('dlMsg');
+    if(!email){ dlMsg.textContent="Email requis."; dlMsg.style.color="#f59e0b"; return; }
+    if(ids.length===0){ dlMsg.textContent="Aucun CV sélectionné."; dlMsg.style.color="#f59e0b"; return; }
+
+    dlMsg.textContent="Vérification des offres actives…"; dlMsg.style.color="#9aa4b2";
+    try{
+      const rOffers = await fetch(`${API_BASE}/public/offers/by-email?email=${encodeURIComponent(email)}`);
+      const offers = rOffers.ok ? await rOffers.json() : [];
+      if(!Array.isArray(offers) || offers.length===0){
+        dlMsg.innerHTML = `Aucune offre active trouvée pour <b>${esc(email)}</b>.<br/>
+          <a class="link" href="/public/page-depot-offre.html" target="_blank" rel="noopener">Dépose une offre</a> pour débloquer le téléchargement gratuit.`;
+        dlMsg.style.color="#f59e0b";
+        return;
+      }
+
+      const offerId = String(offers[0]?.id || "ACTIVE_OFFER");
+
+      dlMsg.textContent="Préparation du ZIP…";
+      const r = await fetch(`${API_BASE}/public/cvs/download`, {
+        method:"POST", headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ email, offer_id: offerId, cv_ids: ids })
+      });
+      const data = await r.json();
+      if(!r.ok){ throw new Error(data.error || ("HTTP "+r.status)); }
+      if(data.url){ window.open(data.url, "_blank"); }
+      dlMsg.textContent="Téléchargement lancé ✅"; dlMsg.style.color="#22c55e";
+      showToast("Téléchargement prêt");
+      setTimeout(closeModal, 900);
+    }catch(err){
+      console.error(err);
+      dlMsg.textContent="Échec du téléchargement."; dlMsg.style.color="#f59e0b";
+    }
+  });
+
+  // INIT
+  (function init(){
+    renderHistory();
+    fetchCVs({append:false});
+  })();
+})();
+</script>
+<script>
+async function getVapidPublicKey(){
+  const r = await fetch("/public/push/config"); const j = await r.json();
+  return j.publicKey || "";
+}
+function urlBase64ToUint8Array(b64){
+  const pad = "=".repeat((4 - b64.length % 4) % 4);
+  const base64 = (b64 + pad).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64); const arr = new Uint8Array(raw.length);
+  for (let i=0;i<raw.length;i++) arr[i]=raw.charCodeAt(i); return arr;
+}
+async function ensureSW(){
+  if (!("serviceWorker" in navigator)) return null;
+  const reg = await navigator.serviceWorker.register("/public/sw.js");
+  await navigator.serviceWorker.ready; return reg;
+}
+async function enablePush(email, role){
+  const reg = await ensureSW();
+  if (!reg || !("PushManager" in window)) { alert("Push non supporté."); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") { alert("Permission refusée."); return; }
+  const pub = await getVapidPublicKey(); if (!pub) { alert("Clé VAPID indisponible."); return; }
+  const sub = await reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(pub)
+  });
+  await fetch("/public/push/subscribe", {
+    method:"POST", headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ email, role, subscription: sub })
+  });
+  alert("Notifications activées !");
+}
+function startBadgeStream(email, targetId="badge-notifs"){
+  const ev = new EventSource(`/public/notifications/stream?email=${encodeURIComponent(email)}`);
+  const el = document.getElementById(targetId);
+  ev.onmessage = (e) => { try {
+    const { unread } = JSON.parse(e.data);
+    if (el) el.textContent = unread > 99 ? "99+" : String(unread||0);
+    if ('setAppBadge' in navigator) navigator.setAppBadge(unread||0);
+  } catch{} };
+  ev.onerror = () => { ev.close(); setTimeout(()=>startBadgeStream(email, targetId), 3000); };
+  return ev;
+}
+async function saveCurrentSearch(email, role, kind){ // kind: "offres"|"cvs"
+  const q = new URLSearchParams(location.search).get("q") || "";
+  if (!q) { alert("Pas de critère ? Ajoute ?q=... dans l’URL."); return; }
+  const r = await fetch("/public/search/save", {
+    method:"POST", headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ email, role, q, kind })
+  });
+  const j = await r.json();
+  alert(j.ok ? `Recherche “${q}” sauvegardée.` : "Échec sauvegarde recherche.");
+}
+async function markAllRead(email){
+  await fetch("/public/notifications/read-all", {
+    method:"POST", headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ email })
+  });
+}
+</script>
+<script>
+/* [CVs] Bouton "Suivre cette recherche" — actif si ≥ 1 critère (q≥3 ou autre champ) */
+const NOTIF_ROLE  = "recruteur";
+const NOTIF_KIND  = "cvs";
+const NOTIF_EMAIL = localStorage.getItem("ja_email") || "";
+
+(function wireSearchFollow(){
+  const btn  = document.getElementById('btnNotif');
+  const form = document.getElementById('simpleSearch');
+  if (!btn || !form) return;
+
+  function hasMinimalCriteria() {
+    const data = new FormData(form);
+    const q = (data.get('q') || '').trim();
+    if (q.length >= 3) return true;
+    for (const [k, v] of data.entries()) {
+      if (k === 'q') continue;
+      if (typeof v === 'string' && v.trim() !== '') return true;
+      if (v === 'on' || v === true) return true; // checkbox cochée
+    }
+    return false;
+  }
+
+  const getQueryParams = () => new URLSearchParams(new FormData(form));
+
+  function setUI(label, disabled) {
+    btn.textContent = label;
+    btn.disabled = !!disabled;
+  }
+
+  async function hasPushSubscription() {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration('/public/');
+      if (!reg) return false;
+      const sub = await reg.pushManager.getSubscription();
+      return !!sub;
+    } catch { return false; }
+  }
+
+  async function updateUI() {
+  const bell = "&#128276;";   // 🔔
+  const bellOff = "&#128277;"; // 🔕
+
+  if (!hasMinimalCriteria()) {
+    setUI(bell + " Suivre cette recherche", true);
+    return;
+  }
+
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    setUI(bellOff + " Notifications indisponibles", true);
+    return;
+  }
+
+  if (Notification.permission === "denied") {
+    setUI(bellOff + " Bloquées", true);
+    return;
+  }
+
+  if (Notification.permission === "granted") {
+    const sub = await hasPushSubscription();
+    setUI(sub ? (bell + " Suivre : activé") : (bell + " Suivre cette recherche"), false);
+    return;
+  }
+
+  setUI(bell + " Suivre cette recherche", false);
+}
+
+
+  btn.addEventListener('click', async () => {
+    if (!hasMinimalCriteria()) return; // garde-fou
+
+    try {
+      if (Notification.permission === "default") {
+        const p = await Notification.requestPermission();
+        if (p !== "granted") { await updateUI(); return; }
+      } else if (Notification.permission === "denied") {
+        await updateUI(); return;
+      }
+
+      let email = NOTIF_EMAIL;
+      if (!email) {
+        email = prompt("Ton email (pour lier l’alerte à ton compte) :") || "";
+        if (!email) return;
+        localStorage.setItem("ja_email", email);
+      }
+
+      // 1) Abonnement push (SW + subscription côté serveur)
+      await enablePush(email, NOTIF_ROLE);
+
+      // 2) Sauvegarde de la recherche courante (tous les critères)
+      const params = getQueryParams();
+      await fetch("/public/search/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, role: NOTIF_ROLE, q: params.toString(), kind: NOTIF_KIND })
+      });
+
+      setUI("🔔 Suivre : activé", false);
+    } catch (e) {
+      console.error(e);
+      setUI("🔔 Suivre cette recherche", false);
+    }
+  });
+
+  form.addEventListener('input', updateUI);
+  form.addEventListener('change', updateUI);
+  updateUI();
+})();
+</script>
+</body>
+</html>

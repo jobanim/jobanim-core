@@ -1,0 +1,47 @@
+﻿[
+    {
+        "id":  "cv_demo_1",
+        "email":  "candidat@test.fr",
+        "prenom":  null,
+        "ville":  null,
+        "pays":  "France",
+        "code_postal":  null,
+        "diplomas":  [
+
+                     ],
+        "activites":  [
+
+                      ],
+        "permis_b":  false,
+        "birth_year":  2001,
+        "photo_url":  null,
+        "file_url":  null,
+        "availability_text":  null,
+        "availability_start":  null,
+        "availability_end":  null,
+        "availability_mode":  null,
+        "who_until":  null,
+        "created_at":  "2025-10-18T13:15:32.604Z",
+        "updated_at":  "2025-10-18T13:15:36.261Z",
+        "poste_recherche":  null,
+        "date_naissance":  null
+    },
+    {
+        "id":  "4abd9782-0527-41a5-bf6f-fd6a88d26087",
+        "email":  "candidat@test.fr",
+        "name":  "Alex T.",
+        "title":  "Animâ€™ Polyvalent",
+        "city":  "Albi",
+        "skills":  "Grands jeux, veillÃ©es...",
+        "approved":  true,
+        "photo":  false,
+        "pdf_url":  null,
+        "flagged":  false,
+        "hide_photo":  false,
+        "created_at":  "2025-10-20T10:13:53.173Z",
+        "updated_at":  "2025-10-20T10:13:53.173Z",
+        "code_postal":  "81000",
+        "region":  "Occitanie",
+        "departement":  "81"
+    }
+]

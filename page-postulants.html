@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Mes postulants — Jobanim</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <style>
+    :root{
+      --bg:#0b0f19; --panel:#101626; --ink:#e5e7eb; --muted:#9aa4b2; --line:#1e2639;
+      --accent:#60a5fa; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .title{font-weight:900;margin:0 0 6px}
+    .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+    .line{height:1px;background:var(--line);margin:10px 0}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#0e1a2f;color:#d5dcef;font-weight:800}
+
+    .grid{display:grid;gap:12px}
+    @media (min-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (min-width:840px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media (min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+    .card{background:#0c1222;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .row-right{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#1f2a44;color:#e5e7eb;font-weight:800;cursor:pointer;text-decoration:none}
+    .btn.primary{background:#2563eb;border-color:#1d4ed8}
+    .btn.ok{background:#22c55e;border-color:#16a34a;color:#0b0f19}
+    .btn.warn{background:#f59e0b;border-color:#b45309;color:#0b0f19}
+    .btn.ghost{background:#0d1322}
+    select{padding:10px;border:1px solid var(--line);border-radius:10px;background:#0d1322;color:#e5e7eb}
+    .hint{background:#0b0f19;border:1px dashed var(--line);border-radius:10px;padding:10px}
+    /* Harmonise la nav comme sur page-offres */
+#site-nav a{
+  text-decoration:none;
+  padding:8px 10px;
+  border-radius:10px;
+  border:1px solid #1f2a44;
+  background:#0b1020;
+  color:#e6ebf3;
+  font-weight:800;
+}
+
+  </style>
+  <script>const API_BASE=(window.API_BASE||"").replace(/\/$/,"");</script>
+</head>
+<body>
+  <!-- NAV (identique aux autres pages) -->
+  <div id="site-nav" style="
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+  padding:10px 14px;background:#0e152b;border-bottom:1px solid #1f2a44;color:#e6ebf3;
+  font:14px/1.2 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+  <div style="margin-left:0;font-size:12px;color:#9aa4b2;display:none">Jobanim</div>
+  <a href="/page-cvs.html" data-nav="cvs" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">CV’s</a>
+  <a href="/page-offres.html" data-nav="offres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">OFFRES</a>
+  <a href="/page-depot-cv.html" data-nav="moncv" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MON CV</a>
+  <a href="/page-depot-offre.html" data-nav="mesoffres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MES OFFRES</a>
+  <a href="/public/" class="menu-link">Notifications <span id="badge-notifs">0</span></a>
+</div>
+  <script>
+    (() => {
+      const nav = document.getElementById('site-nav');
+      const padTop = nav ? (nav.getBoundingClientRect().height + 8) : 60;
+      document.documentElement.style.scrollPaddingTop = padTop + 'px';
+      document.body.style.paddingTop = padTop + 'px';
+      const path = location.pathname.toLowerCase();
+      const map = [
+        { key: 'cvs',        test: p => p.includes('page-cvs') },
+        { key: 'mesoffres',  test: p => p.includes('page-depot-offre') || p.includes('page-postulants') },
+        { key: 'offres',     test: p => p.includes('page-offres') },
+        { key: 'moncv',      test: p => p.includes('page-depot-cv') || p.includes('page-telechargements') }
+      ];
+      const active = map.find(m=>m.test(path))?.key;
+      if(active){
+        const el = nav.querySelector(`[data-nav="${active}"]`);
+        if(el){ el.style.background='#2563eb'; el.style.borderColor='#1d4ed8'; el.style.color='#0b0f19'; }
+      }
+    })();
+  </script>
+
+  <div class="wrap">
+    <section class="panel">
+      <div class="title">Mes postulants</div>
+      <p class="sub">Accès direct depuis “Mes offres” : l’email est passé dans l’URL et la page interroge <code>/recruiter/applicants</code> sans saisie.</p>
+
+      <div class="row" style="margin-bottom:8px">
+        <span id="recruiterBadge" class="badge">Recruteur : —</span>
+
+        <span class="line" style="flex:1 0 100%"></span>
+
+        <label class="small muted" for="offerSel">Filtrer par offre</label>
+        <select id="offerSel"><option value="">Toutes mes offres</option></select>
+        <a id="btnOpenOffer" class="btn ghost" href="#" target="_blank" rel="noopener" style="display:none">Voir l’offre</a>
+      </div>
+
+      <div class="line"></div>
+
+      <div id="hint" class="hint small" style="display:none"></div>
+
+      <div id="grid" class="grid" style="margin-top:12px"></div>
+      <p id="empty" class="small muted" style="display:none;margin-top:12px">Aucune candidature pour l’instant.</p>
+    </section>
+  </div>
+
+  <script>
+    // ====== Utils
+    const $ = sel => document.querySelector(sel);
+    const esc = s => String(s??"").replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&gt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
+    const qs = new URLSearchParams(location.search);
+    const API = (path) => `${(window.API_BASE||"")}${path}`;
+    const fmtDate = (iso) => { try{ return new Date(iso).toLocaleString('fr-FR', { dateStyle:'medium', timeStyle:'short' }); }catch{ return iso||''; } };
+
+    // ====== Params (email & offer_id en query)
+    const offerSel = $('#offerSel');
+    const btnOpenOffer = $('#btnOpenOffer');
+    const grid = $('#grid');
+    const empty = $('#empty');
+    const hint = $('#hint');
+    const recruiterBadge = $('#recruiterBadge');
+
+    function getEmailFromQuery(){ return (qs.get('email')||'').trim().toLowerCase(); }
+    function getOfferFromQuery(){ return (qs.get('offer_id')||'').trim(); }
+    function setQuery(params){
+      const u = new URL(location.href);
+      Object.entries(params).forEach(([k,v])=>{
+        if(v==null || v==="") u.searchParams.delete(k);
+        else u.searchParams.set(k, v);
+      });
+      history.replaceState(null, "", u.pathname + "?" + u.searchParams.toString());
+    }
+
+    // ====== API calls
+    async function fetchApplicants(email, offer_id){
+      const url = new URL(API(`/recruiter/applicants`), location.origin);
+      url.searchParams.set('email', email);
+      if(offer_id) url.searchParams.set('offer_id', offer_id);
+      const r = await fetch(url.toString(), { method:'GET' });
+      const j = await r.json();
+      if(!r.ok || !j.ok) throw new Error(j.error||'api_error');
+      return Array.isArray(j.applicants) ? j.applicants : [];
+    }
+    async function fetchMyOffers(email){
+      const url = new URL(API(`/public/offers/by-email`), location.origin);
+      url.searchParams.set('email', email);
+      const r = await fetch(url.toString(), { method:'GET' });
+      const j = await r.json();
+      return Array.isArray(j) ? j : [];
+    }
+    async function logReminder(emailRecruiter, offer_id, emailApplicant){
+      // appel optionnel si tu crées POST /recruiter/applicants/remind côté API
+      try{
+        await fetch(API(`/recruiter/applicants/remind`), {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ email: emailRecruiter, offer_id, applicant_email: emailApplicant })
+        });
+      }catch{}
+    }
+
+    // ====== Render
+    function renderApplicants(list, recruiterEmail, currentOfferId){
+      grid.innerHTML = '';
+      if(!list.length){ empty.style.display=''; return; }
+      empty.style.display='none';
+
+      list.forEach(app=>{
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        // Titre d'offre
+        const title = (app.title || "Offre");
+        const head = document.createElement('div');
+        head.innerHTML = `<b>${esc(title)}</b>`;
+        card.appendChild(head);
+
+        // Email candidat
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `<span class="muted">Candidat :</span> ${esc(app.email||'—')}`;
+        card.appendChild(row);
+
+        // Date candidature
+        const row2 = document.createElement('div');
+        row2.className = 'row';
+        row2.innerHTML = `<span class="muted">Reçu :</span> ${esc(fmtDate(app.created_at||''))}`;
+        card.appendChild(row2);
+
+        // Actions
+        const actions = document.createElement('div');
+        actions.className = 'row-right';
+
+        // Ouvrir le CV
+        if(app.cv_url){
+          const a = document.createElement('a');
+          a.className = 'btn';
+          a.href = app.cv_url;
+          a.target = '_blank';
+          a.rel='noopener';
+          a.textContent = 'Ouvrir le CV';
+          actions.appendChild(a);
+        }else{
+          const span = document.createElement('span');
+          span.className = 'small muted';
+          span.textContent = 'CV non joint';
+          actions.appendChild(span);
+        }
+
+        // Rappel e-mail (mailto + log optionnel)
+        if(app.email){
+          const mail = document.createElement('a');
+          const subj = encodeURIComponent(`[Relance] ${title}`);
+          const body = encodeURIComponent(`Bonjour,\n\nSuite à votre candidature sur « ${title} », je reviens vers vous pour avancer.\n\nBien cordialement,\n`);
+          mail.href = `mailto:${encodeURIComponent(app.email)}?subject=${subj}&body=${body}`;
+          mail.className = 'btn ghost';
+          mail.textContent = 'Rappel e-mail';
+          mail.addEventListener('click', ()=>{ logReminder(recruiterEmail, currentOfferId||'', app.email); });
+          actions.appendChild(mail);
+        }
+
+        card.appendChild(actions);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderOffersSelect(offers, currentOfferId){
+      // reset
+      offerSel.innerHTML = `<option value="">Toutes mes offres</option>`;
+      offers.forEach(o=>{
+        const opt = document.createElement('option');
+        opt.value = o.id;
+        opt.textContent = `${o.title||'Offre'}${o.active===false?' (inactive)':''}`;
+        if(o.id === currentOfferId) opt.selected = true;
+        offerSel.appendChild(opt);
+      });
+
+      // bouton Voir l’offre si filtrée
+      if(currentOfferId){
+        btnOpenOffer.style.display = '';
+        const url = new URL('/public/page-offres.html', location.origin);
+        url.searchParams.set('offer_id', currentOfferId);
+        btnOpenOffer.href = url.pathname + '?' + url.searchParams.toString();
+      }else{
+        btnOpenOffer.style.display = 'none';
+      }
+    }
+
+    // ====== Init (depuis query)
+    (async function init(){
+      const email = getEmailFromQuery();
+      const offerId = getOfferFromQuery();
+
+      if(!email){
+        hint.style.display='';
+        hint.innerHTML = `Accès direct attendu depuis <b>Mes offres</b>.<br>Ajoute <code>?email=ton.email@exemple.fr</code> à l’URL, et optionnellement <code>&offer_id=...</code>.`;
+        recruiterBadge.textContent = 'Recruteur : (email manquant)';
+        return;
+      }
+      recruiterBadge.textContent = `Recruteur : ${email}`;
+
+      try{
+        const [offers, apps] = await Promise.all([
+          fetchMyOffers(email).catch(()=>[]),
+          fetchApplicants(email, offerId).catch(()=>[])
+        ]);
+        renderOffersSelect(offers, offerId);
+        renderApplicants(apps, email, offerId);
+      }catch(e){
+        hint.style.display='';
+        hint.textContent = "Service momentanément indisponible.";
+      }
+
+      // filtre
+      offerSel.addEventListener('change', async ()=>{
+        const newOffer = offerSel.value || '';
+        setQuery({ email, offer_id: newOffer });
+
+        try{
+          const apps = await fetchApplicants(email, newOffer);
+          renderApplicants(apps, email, newOffer);
+          renderOffersSelect(await fetchMyOffers(email).catch(()=>[]), newOffer);
+        }catch(e){
+          grid.innerHTML = '';
+          empty.style.display = '';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

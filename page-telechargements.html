@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Qui a téléchargé mon CV — Jobanim</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <style>
+    :root{
+      --bg:#0b0f19; --panel:#101626; --ink:#e5e7eb; --muted:#9aa4b2; --line:#1e2639;
+      --accent:#60a5fa; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .title{font-weight:900;margin:0 0 6px}
+    .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+    .line{height:1px;background:var(--line);margin:10px 0}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#0e1a2f;color:#d5dcef;font-weight:800}
+
+    .grid{display:grid;gap:12px}
+    @media (min-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (min-width:840px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media (min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+    @media (min-width:1180px){.grid{grid-template-columns:repeat(5,1fr)}}
+
+    .card{background:#0c1222;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:360px}
+    .row-slim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+
+    .logo-box{position:relative;height:72px;display:flex;align-items:center;justify-content:center;background:#0d1322;border-radius:8px;border:1px solid var(--line);overflow:hidden}
+    .logo-box img{max-height:70px;max-width:100%}
+
+    .apply-box{position:relative;border:1px solid var(--line);border-radius:8px;background:#0d1322;padding:10px}
+    .apply-text{white-space:pre-wrap;font-size:13px;line-height:1.35;color:#e5e7eb}
+
+    /* Masque (si non payé) */
+    .premium-mask{position:absolute;inset:0;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center}
+    .premium-mask::after{content:"Réservé aux comptes activés";font-weight:900;letter-spacing:.3px;font-size:12px;color:#cbd5e1;background:rgba(14,26,47,.78);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#1f2a44;color:#e5e7eb;font-weight:800;cursor:pointer;text-decoration:none}
+    .btn.primary{background:#2563eb;border-color:#1d4ed8}
+    .btn.ok{background:#22c55e;border-color:#16a34a;color:#0b0f19}
+    .btn.warn{background:#f59e0b;border-color:#b45309;color:#0b0f19}
+
+    .upsell{border:1px dashed var(--line);border-radius:12px;padding:12px;background:#0b0f19}
+    .upsell h3{margin:0 0 6px}
+    .upsell .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    /* Harmonise la nav comme sur page-offres */
+#site-nav a{
+  text-decoration:none;
+  padding:8px 10px;
+  border-radius:10px;
+  border:1px solid #1f2a44;
+  background:#0b1020;
+  color:#e6ebf3;
+  font-weight:800;
+}
+
+  </style>
+  <script>const API_BASE=(window.API_BASE||"").replace(/\/$/,"");</script>
+</head>
+<body>
+  <!-- NAV (identique aux autres pages) -->
+  <div id="site-nav" style="
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+  padding:10px 14px;background:#0e152b;border-bottom:1px solid #1f2a44;color:#e6ebf3;
+  font:14px/1.2 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+  <div style="margin-left:0;font-size:12px;color:#9aa4b2;display:none">Jobanim</div>
+  <a href="/page-cvs.html" data-nav="cvs" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">CV’s</a>
+  <a href="/page-offres.html" data-nav="offres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">OFFRES</a>
+  <a href="/page-depot-cv.html" data-nav="moncv" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MON CV</a>
+  <a href="/page-depot-offre.html" data-nav="mesoffres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MES OFFRES</a>
+  <a href="/public/" class="menu-link">Notifications <span id="badge-notifs">0</span></a>
+</div>
+  <script>
+    (() => {
+      const nav = document.getElementById('site-nav');
+      const padTop = nav ? (nav.getBoundingClientRect().height + 8) : 60;
+      document.documentElement.style.scrollPaddingTop = padTop + 'px';
+      document.body.style.paddingTop = padTop + 'px';
+      const path = location.pathname.toLowerCase();
+      const map = [
+        { key: 'cvs',        test: p => p.includes('page-cvs') },
+        { key: 'mesoffres',  test: p => p.includes('page-depot-offre') || p.includes('page-postulants') },
+        { key: 'offres',     test: p => p.includes('page-offres') },
+        { key: 'moncv',      test: p => p.includes('page-depot-cv') || p.includes('page-telechargements') }
+      ];
+      const active = map.find(m=>m.test(path))?.key;
+      if(active){
+        const el = nav.querySelector(`[data-nav="${active}"]`);
+        if(el){ el.style.background='#2563eb'; el.style.borderColor='#1d4ed8'; el.style.color='#0b0f19'; }
+      }
+    })();
+  </script>
+
+  <div class="wrap">
+    <section class="panel">
+      <div class="title">Qui a téléchargé mon CV</div>
+      <p class="sub">
+        Ici tu retrouves <b>toutes les offres</b> dont le recruteur a téléchargé ton CV. 
+        <br/>Accès activé ⇒ <b>logo + texte de l’offre + “Pour postuler”</b> sont visibles.
+      </p>
+
+      <div id="upsell" class="upsell" style="display:none">
+        <h3>Active l’accès “Qui a téléchargé mon CV”</h3>
+        <div class="row">
+          <div class="muted">Débloque le logo + le texte complet de l’offre + la rubrique “Pour postuler”.</div>
+          <a id="btnActivate" class="btn ok" href="javascript:void(0)">Activer</a>
+        </div>
+        <div class="small muted" id="upsell-until" style="margin-top:6px"></div>
+      </div>
+
+      <div class="line"></div>
+      <div id="downloadsGrid" class="grid"></div>
+      <p id="emptyHint" class="small muted" style="display:none;margin-top:12px">Aucun téléchargement pour le moment.</p>
+    </section>
+  </div>
+
+  <script>
+    // ====== Utils & config
+    const $ = sel => document.querySelector(sel);
+    function esc(s){ return String(s??'').replace(/[&<>\"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;' }[m])); }
+    function fmtDate(iso){ try{ return new Date(iso).toLocaleDateString('fr-FR'); }catch{ return iso||''; } }
+    function getEmail(){
+      const qs = new URLSearchParams(location.search);
+      const e1 = (qs.get('email')||'').trim().toLowerCase();
+      if(e1) return e1;
+      try{ const e2=(localStorage.getItem('ja_cur_email')||'').trim().toLowerCase(); if(e2) return e2; }catch{}
+      try{ const e3=(sessionStorage.getItem('jobanim.last.email')||'').trim().toLowerCase(); if(e3) return e3; }catch{}
+      return "";
+    }
+
+    const email = getEmail();
+    const grid = $("#downloadsGrid");
+    const emptyHint = $("#emptyHint");
+    const upsell = $("#upsell");
+    const upsellUntil = $("#upsell-until");
+    const btnActivate = $("#btnActivate");
+
+    // ====== Rendu
+    function line(){ const d=document.createElement('div'); d.className='line'; return d; }
+    function rowSlim(html){ const d=document.createElement('div'); d.className='row-slim'; d.innerHTML=html; return d; }
+    function renderCard(o, active){
+      const card = document.createElement('div'); card.className='card';
+
+      // Logo
+      const head = document.createElement('div'); head.className='logo-box';
+      const logoUrl = o.employer_logo || o.logo_url || o.logo_preview || "";
+      if(logoUrl){ const img=document.createElement('img'); img.src=logoUrl; head.appendChild(img); }
+      if(!active){ const mask = document.createElement('div'); mask.className='premium-mask'; head.appendChild(mask); }
+      card.appendChild(head);
+
+      card.appendChild(line());
+
+      // Titre + employeur + date de téléchargement
+      const title = (o.title || o.offer_title || "—").toString();
+      const who   = (o.employer_name || o.recruiter_email || "Recruteur");
+      const when  = o.downloaded_at ? fmtDate(o.downloaded_at) : '';
+      card.appendChild(rowSlim(`<b>${esc(title)}</b>`));
+      card.appendChild(rowSlim(`<span class="muted">par</span> ${esc(who)} ${when?('• '+when):''}`));
+
+      // Dates (si fournies dans le log)
+      const dd=o.start_date, df=o.end_date;
+      if(dd || df){
+        const datesTxt = dd ? (df ? `Du ${fmtDate(dd)} au ${fmtDate(df)}` : `À partir du ${fmtDate(dd)}`) : `Jusqu’au ${fmtDate(df)}`;
+        card.appendChild(rowSlim(datesTxt));
+      }
+
+      // Lieu (si dispo)
+      const lieuParts=[o.ville,o.code_postal,o.region,o.pays].filter(Boolean);
+      if(lieuParts.length){ card.appendChild(rowSlim(`<span class="muted">Lieu :</span> ${esc(lieuParts.join(' · '))}`)); }
+
+      // Thème / hébergement / itinérant (facultatif selon log)
+      const bits = [];
+      if((o.theme||"").trim()) bits.push('Thème : '+esc(o.theme));
+      if(o.hebergement===true) bits.push('Avec hébergement');
+      if(o.itinérant===true || o.itinerant===true) bits.push('Itinérant');
+      if(bits.length) card.appendChild(rowSlim(bits.join(' • ')));
+
+      // Salaire (facultatif)
+      if((o.salaire_txt||"").trim()) card.appendChild(rowSlim(`<span class="muted">Salaire :</span> ${esc(o.salaire_txt)}`));
+
+      // Bloc "Pour postuler"
+      const applyBox = document.createElement('div'); applyBox.className = 'apply-box';
+      const applyTxt = document.createElement('div'); applyTxt.className = 'apply-text';
+      applyTxt.textContent = (o.apply_txt||"").toString().trim() || "—";
+      applyBox.appendChild(applyTxt);
+      if(!active){ const m=document.createElement('div'); m.className='premium-mask'; applyBox.appendChild(m); }
+      card.appendChild(applyBox);
+
+      return card;
+    }
+
+    // ====== Data: API calls
+    async function fetchWhoDownloaded(){
+      const url = `${API_BASE || ''}/public/cv/who-downloaded?email=${encodeURIComponent(email)}`;
+      const r = await fetch(url, { method:'GET' });
+      if(r.status === 402){
+        return { ok:false, premium:false, items:[] };
+      }
+      const j = await r.json();
+      return { ok:true, premium:true, items:Array.isArray(j.items)? j.items:[] };
+    }
+    async function activatePremium(){
+      const r = await fetch(`${API_BASE || ''}/public/cv/checkout`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ email, product: 'WHO_DL' })
+      });
+      const j = await r.json().catch(()=>({ok:false}));
+      if(r.ok && j.ok && j.url){
+        location.href = j.url; // l’API de dev renvoie déjà l’URL de redirection (page-telechargements.html?email=…)
+      }else{
+        alert("Activation impossible pour le moment.");
+      }
+    }
+
+    // ====== Init
+    btnActivate?.addEventListener('click', activatePremium);
+
+    (async function init(){
+      if(!email){
+        upsell.style.display = '';
+        upsell.querySelector('.row .muted').textContent = "Renseigne d’abord ton email via la page Mon CV.";
+        return;
+      }
+      try{
+        const res = await fetchWhoDownloaded();
+        const active = !!res.premium;
+
+        // Affichage upsell si non premium
+        upsell.style.display = active ? 'none' : '';
+
+        // Rendu des cartes
+        grid.innerHTML = '';
+        const items = res.items;
+        if(!items.length){ emptyHint.style.display=''; }
+        else{ emptyHint.style.display='none'; items.forEach(it => grid.appendChild(renderCard(it, active))); }
+      }catch(e){
+        console.error(e);
+        upsell.style.display = '';
+        upsell.querySelector('.row .muted').textContent = "Service momentanément indisponible.";
+      }
+    })();
+  </script>
+</body>
+</html>

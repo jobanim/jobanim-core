@@ -1,0 +1,101 @@
+[
+  {
+    "id": "dl_d795a6db-df8a-47ea-9ff8-3c37f925c581",
+    "email": "cand.dl@example.test",
+    "recruiter_email": "hr.dl@example.test",
+    "downloaded_at": "2025-10-18T10:42:21.603Z",
+    "zip_url": "http://localhost:8080/public/files/postulants_1760784141511_dc3f91.zip",
+    "offer_id": "ofr_7e32379f-9130-4dd5-977a-91cb1b7e0cdb",
+    "offer_title": "Offre ZIP E2E",
+    "logo_url": null,
+    "apply_txt": "Envoyer CV"
+  },
+  {
+    "id": "dl_82452d55-eb08-45df-896b-f6d658760b5a",
+    "email": "cand.dl@example.test",
+    "recruiter_email": "hr.dl@example.test",
+    "downloaded_at": "2025-10-18T10:11:13.919Z",
+    "zip_url": "http://localhost:8080/public/files/postulants_1760782273881_671e16.zip",
+    "offer_id": "ofr_ebadec24-321e-470b-bb90-aec0cabbbcdb",
+    "offer_title": "Offre ZIP E2E",
+    "logo_url": null,
+    "apply_txt": "Envoyer CV"
+  },
+  {
+    "id": "dl_593e6356-7505-4a01-a905-d15b2bed1ae0",
+    "email": "cand.dl@example.test",
+    "recruiter_email": "hr.dl@example.test",
+    "downloaded_at": "2025-10-18T09:49:28.011Z",
+    "zip_url": "http://localhost:8080/public/files/postulants_1760780967886_ee5552.zip",
+    "offer_id": "ofr_eaf868d5-40ca-4264-85da-4e0c548ab86a",
+    "offer_title": "Offre ZIP E2E",
+    "logo_url": null,
+    "apply_txt": "Envoyer CV"
+  },
+  {
+    "id": "dl_16484e8e-78a2-4c12-8e54-25563c9abc0b",
+    "email": "cand.dl@example.test",
+    "recruiter_email": "hr.dl@example.test",
+    "downloaded_at": "2025-10-18T09:44:45.143Z",
+    "zip_url": "http://localhost:8080/public/files/postulants_1760780685019_940d1d.zip",
+    "offer_id": "ofr_4a97fcd5-a406-412c-896a-2fa9e5b3c46d",
+    "offer_title": "Offre ZIP E2E",
+    "logo_url": null,
+    "apply_txt": "Envoyer CV"
+  },
+  {
+    "id": "dl_32540a25-c243-4b2f-94c5-84190cee0464",
+    "email": "cand.dl@example.test",
+    "recruiter_email": "hr.dl@example.test",
+    "downloaded_at": "2025-10-18T09:40:40.222Z",
+    "zip_url": "http://localhost:8080/public/files/postulants_1760780440044_71c4fd.zip",
+    "offer_id": "ofr_a5d64ffb-aced-4161-81d7-e720ddd90f79",
+    "offer_title": "Offre ZIP E2E",
+    "logo_url": null,
+    "apply_txt": "Envoyer CV"
+  },
+  {
+    "id": "dl_seed_1",
+    "email": "alice.candidate@test",
+    "recruiter_email": "hr@mairie-luminor.test",
+    "offer_id": "ofr_seed_1",
+    "offer_title": "Animateur·rice périscolaire",
+    "logo_url": "http://localhost:8080/public/files/logos/ofr_seed_1.png",
+    "apply_txt": "Envoyer CV à hr@mairie-luminor.test ou postuler via le site.",
+    "downloaded_at": "2025-10-18T09:01:18.044Z",
+    "zip_url": "http://localhost:8080/public/files/seed.zip"
+  },
+  {
+    "id": "dl_seed_2",
+    "email": "bruno.candidate@test",
+    "recruiter_email": "hr@mairie-luminor.test",
+    "offer_id": "ofr_seed_1",
+    "offer_title": "Animateur·rice périscolaire",
+    "logo_url": "http://localhost:8080/public/files/logos/ofr_seed_1.png",
+    "apply_txt": "Envoyer CV à hr@mairie-luminor.test ou postuler via le site.",
+    "downloaded_at": "2025-10-18T09:01:18.044Z",
+    "zip_url": "http://localhost:8080/public/files/seed.zip"
+  },
+  {
+    "id": "dl_seed_3",
+    "email": "cora.candidate@test",
+    "recruiter_email": "rh@aloha-camps.test",
+    "offer_id": "ofr_seed_2",
+    "offer_title": "Anim' Nature — Colonie été",
+    "logo_url": "http://localhost:8080/public/files/logos/ofr_seed_2.png",
+    "apply_txt": "Envoyer CV à rh@aloha-camps.test ou postuler via le site.",
+    "downloaded_at": "2025-10-18T09:01:18.044Z",
+    "zip_url": "http://localhost:8080/public/files/seed.zip"
+  },
+  {
+    "id": "dl_seed_4",
+    "email": "dany.candidate@test",
+    "recruiter_email": "jobs@club-meridian.test",
+    "offer_id": "ofr_seed_3",
+    "offer_title": "Responsable animation Club",
+    "logo_url": "http://localhost:8080/public/files/logos/ofr_seed_3.png",
+    "apply_txt": "Envoyer CV à jobs@club-meridian.test ou postuler via le site.",
+    "downloaded_at": "2025-10-18T09:01:18.044Z",
+    "zip_url": "http://localhost:8080/public/files/seed.zip"
+  }
+]

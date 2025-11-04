@@ -1,0 +1,17 @@
+[
+  {
+    "id": "9Sy_nhTsP0TOcHkL07gQ0",
+    "email": "recruteur@test.fr",
+    "role": "recruteur",
+    "subscription": {
+      "endpoint": "https://fcm.googleapis.com/fcm/send/clmMWBv14ko:APA91bHEeQkILc8ngdAHPnwTLt0PR-m2YlqG_jNk7wC5PFbrp0UImtyzIkBq9M9KH1NKx4ugb3HJIRSYvb5pr4HlBxYhuZPdQA0_JTdpNDSP5AaS1UqtzxzfFoLZRHmLdNywU8mF8_Nm",
+      "expirationTime": null,
+      "keys": {
+        "p256dh": "BCQZXDcNXV01y2-qQuwrAcjTamrISUL1UodlMKwKvJmS7jS9bnnge3lLtsGMTyPM5ltaSRpNQsPSFQhVLVAq27E",
+        "auth": "FU_05TWE5Hd_d2qCuAHZnw"
+      }
+    },
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+    "created_at": "2025-10-20T22:00:53.957Z"
+  }
+]

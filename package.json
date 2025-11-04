@@ -1,23 +1,30 @@
 {
-  "name": "jobanim-core",
-  "version": "1.0.0",
-  "description": "API Jobanim (MVP)",
-  "type": "module",
-  "main": "api.js",
-  "scripts": {
-    "dev": "nodemon api.js"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^17.2.3",
-    "express": "^4.19.2",
-    "express-rate-limit": "^7.2.0",
-    "helmet": "^7.1.0",
-    "mime-types": "^3.0.1",
-    "multer": "^2.0.2",
-    "pg": "^8.11.3"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.0"
-  }
+    "name": "jobanim-core",
+    "version": "1.0.0",
+    "description": "Backend Jobanim (ESM) avec routes publiques + admin",
+    "type": "module",
+    "main": "api.js",
+    "scripts": {
+        "dev": "nodemon ./api.js",
+        "start": "node ./api.js"
+    },
+    "dependencies": {
+        "archiver": "^6.0.2",
+        "compression": "^1.8.1",
+        "cors": "^2.8.5",
+        "date-fns": "^3.6.0",
+        "dotenv": "^17.2.3",
+        "express": "^4.21.1",
+        "express-rate-limit": "^8.1.0",
+        "express-slow-down": "^3.0.0",
+        "helmet": "^8.1.0",
+        "multer": "^1.4.5-lts.1",
+        "nanoid": "^5.1.6",
+        "nodemailer": "^7.0.10",
+        "uuid": "^9.0.1",
+        "web-push": "^3.6.7"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.10"
+    }
 }

@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Offres d’emploi — Jobanim</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Offres d’emploi récentes dans l’animation (BAFA, BPJEPS, séjours, accueils de loisirs…)." />
+  <meta name="theme-color" content="#0b0f19" />
+
+  <style>
+    /* === BASE VISUELLE — IDENTIQUE À LA PAGE CVs === */
+    :root{
+      --bg:#0b0f19; --panel:#101626; --ink:#e5e7eb; --muted:#9aa4b2;
+      --line:#1e2639; --accent:#60a5fa; --ok:#22c55e; --warn:#f59e0b; --btn:#1f2a44;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;background:var(--bg);color:var(--ink);
+      font:14px/1.45 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    }
+
+    /* conteneur commun */
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+
+    /* bandeau top */
+    #site-nav{
+      position:fixed;top:0;left:0;right:0;z-index:9999;
+      display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+      padding:10px 14px;background:#0e152b;border-bottom:1px solid #1f2a44;color:#e6ebf3;
+      font:14px/1.2 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    }
+    #site-nav a{
+      text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;
+    }
+
+    /* titres */
+    .title{font-weight:900;margin:0 0 6px}
+    .sub{color:var(--muted);margin:6px 0 0}
+    .dim{color:var(--muted)}
+    .kv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+    .line{height:1px;background:var(--line);margin:6px 0}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+    /* panneaux */
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+
+    /* recherche — identique CVs */
+    .search{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+    .searchbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .searchbar input{
+      flex:1 1 280px;min-width:0;width:100%;padding:12px;border-radius:10px;
+      border:1px solid var(--line);background:#0d1322;color:var(--ink)
+    }
+    .searchbar button{
+      flex:0 0 auto;white-space:nowrap;padding:12px 14px;border-radius:10px;
+      border:1px solid var(--line);background:#1f2a44;color:var(--ink);font-weight:800;cursor:pointer
+    }
+    .help{font-size:12px;color:var(--muted);margin-top:6px}
+
+    /* historique — identique CVs */
+    .historyHead{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .history{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .tag{padding:6px 8px;border:1px solid var(--line);background:#11172a;color:var(--ink);
+         border-radius:999px;cursor:pointer;font-size:12px;font-weight:800}
+    .tag:hover{background:#15203a}
+    .link{color:var(--accent);text-decoration:none;cursor:pointer}
+
+    /* meta + grille — mêmes breakpoints que CVs */
+    .meta{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 8px;gap:10px;flex-wrap:wrap}
+    .grid{display:grid;gap:12px}
+    @media (min-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (min-width:840px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media (min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+    @media (min-width:1180px){.grid{grid-template-columns:repeat(5,1fr)}}
+
+    /* carte offre */
+    .card{background:#0c1222;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .pad{padding:12px}
+    .card .title{font-weight:900}
+    .kv .dim{color:var(--muted)}
+
+    /* logo premium — bandeau comme la “photo” des CVs */
+    .logo-box{position:relative;width:100%;aspect-ratio:6/1;background:#0d1322;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+    .logo-box img{max-height:70px;max-width:95%;display:block}
+
+    /* boutons — identiques */
+    .btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);
+         background:#1f2a44;color:#e5e7eb;font-weight:800;cursor:pointer}
+    .btn.primary{background:#2563eb;border-color:#1d4ed8}
+    .btn.success{background:#22c55e;border-color:#16a34a;color:#0b0f19}
+
+    .more-wrap{display:flex;justify-content:center;margin:14px 0 10px}
+
+    /* modale candidature */
+    .modal-back{position:fixed;inset:0;background:rgba(3,6,15,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+    .modal{max-width:560px;width:100%;background:#0c1222;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .modal-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .modal-body{padding:14px}
+    input[type="email"],input[type="search"]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1020;color:#e5e7eb}
+    .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .seg button{flex:1;padding:10px 12px;background:#0b1020;border:none;color:#e5e7eb;cursor:pointer}
+    .seg button.active{background:#1a2340}
+    .dim2{font-size:12px;color:#9aa4b2}
+    .x{border:none;background:transparent;color:#9aa4b2;font-size:18px;cursor:pointer}
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0c1222;border:1px solid var(--line);color:#e5e7eb;padding:8px 10px;border-radius:10px;display:none;z-index:30}
+    .header{
+     display:flex;gap:12px;align-items:center;justify-content:space-between;
+     flex-wrap:wrap;margin-bottom:8px;
+    }
+    /* Kill-switch vieux boutons notif (page-offres) */
+button[onclick^="enablePush"],
+button[onclick^="saveCurrentSearch"],
+button[onclick^="markAllRead"] { display:none !important; }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <div id="site-nav" style="
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+  padding:10px 14px;background:#0e152b;border-bottom:1px solid #1f2a44;color:#e6ebf3;
+  font:14px/1.2 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+  <div style="margin-left:0;font-size:12px;color:#9aa4b2;display:none">Jobanim</div>
+  <a href="/page-cvs.html" data-nav="cvs" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">CV’s</a>
+  <a href="/page-offres.html" data-nav="offres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">OFFRES</a>
+  <a href="/page-depot-cv.html" data-nav="moncv" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MON CV</a>
+  <a href="/page-depot-offre.html" data-nav="mesoffres" style="text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:#0b1020;color:#e6ebf3;font-weight:800;">MES OFFRES</a>
+  <a href="/public/" class="menu-link">Notifications <span id="badge-notifs">0</span></a>
+</div>
+<script>
+    (() => {
+      const nav = document.getElementById('site-nav');
+      const padTop = nav ? (nav.getBoundingClientRect().height + 8) : 60;
+      document.documentElement.style.scrollPaddingTop = padTop + 'px';
+      document.body.style.paddingTop = padTop + 'px';
+
+      const path = location.pathname.toLowerCase();
+      const map = [
+        { key:'cvs',       test:p=>p.includes('page-cvs') },
+        { key:'mesoffres', test:p=>p.includes('page-depot-offre') || p.includes('page-postulants') },
+        { key:'offres',    test:p=>p.includes('page-offres') },
+        { key:'moncv',     test:p=>p.includes('page-depot-cv') || p.includes('page-telechargements') }
+      ];
+      const active = map.find(m=>m.test(path))?.key;
+      if(active){
+        const el = nav.querySelector(`[data-nav="${active}"]`);
+        if(el){ el.style.background='#2563eb'; el.style.borderColor='#1d4ed8'; el.style.color='#0b0f19'; }
+      }
+    })();
+  </script>
+  <!-- === /BANDEAU FIXE === -->
+  <div class="wrap">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h1 class="title" style="margin:0">Offres d'emploi</h1>
+          <p class="sub" style="margin:4px 0 0">Astuce : tu peux taper plusieurs critères, ex. <span class="dim">“directeur neige 31 2025-02</p>
+        </div>
+      </div>
+    <div class="space"></div>
+
+      <!-- barre de recherche -->
+      <form id="searchForm" class="search" onsubmit="return false">
+        <div class="searchbar">
+          <input id="q" type="search" placeholder="Ex : animateur BAFA Toulouse du 15/02 au 28/02…" autocomplete="off" />
+          <button id="btnSearch" type="button" title="Rechercher">Rechercher</button>
+        </div>
+        <div class="historyHead">
+          <div class="dim">Recherches récentes</div>
+          <span id="clearHistory" class="link" style="font-size:12px">Effacer</span>
+        </div>
+        <div id="history" class="history" aria-live="polite"></div>
+      </form>
+      <!-- [BEGIN] Bouton suivi recherche (Offres) -->
+<div id="notifWrap" style="display:flex;gap:8px;align-items:center;margin:12px 0">
+  <button id="btnNotif" type="button" class="btn" aria-live="polite">&#128276; Alerte sur cette recherche</button>
+  <span id="notifState" class="muted"></span>
+</div>
+<!-- [END] Bouton suivi recherche (Offres) -->
+      <div class="meta">
+        <div id="resultCount" class="muted">0 offre</div>
+        <div id="statusMsg" class="muted"></div>
+      </div>
+
+      <!-- Liste des offres -->
+      <div id="offersGrid" class="grid" aria-live="polite"></div>
+      <div class="more-wrap">
+        <button id="btnMore" class="btn" style="display:none">Voir plus</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modale Candidature -->
+  <div id="cvModal" class="modal-back" role="dialog" aria-modal="true" aria-labelledby="cvTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div id="cvTitle" style="font-weight:800">Je dépose mon CV</div>
+        <button id="cvClose" class="x" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="seg" role="tablist" aria-label="Choix de parcours">
+          <button id="segHave" class="active" role="tab" aria-selected="true">J’ai déjà déposé mon CV</button>
+          <button id="segDont" role="tab" aria-selected="false">Je n’ai pas encore déposé</button>
+        </div>
+
+        <!-- Pane 1 : j'ai un CV (existence + candidature) -->
+        <div id="paneHave" style="margin-top:10px">
+          <label for="cvEmail" class="dim2">Ton email (utilisé pour ton CV)</label>
+          <input id="cvEmail" type="email" placeholder="prenom.nom@exemple.fr" />
+          <div id="cvState" class="dim2" style="margin-top:6px;min-height:18px"></div>
+          <div style="display:flex;justify-content:center;margin-top:10px">
+            <button id="applyBtn" class="btn success" type="button">Postuler à cette offre</button>
+          </div>
+        </div>
+
+        <!-- Pane 2 : je n’ai pas de CV → CTA -->
+        <div id="paneDont" style="display:none;margin-top:10px">
+          <p class="dim2">Crée ton CV en 2 minutes pour postuler partout sur Jobanim.</p>
+          <div style="display:flex;justify-content:center">
+            <a id="goCreateCv" class="btn primary" href="/public/page-depot-cv.html">Je crée mon CV</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    // ========= STATE =========
+    const API_BASE = ""; // même host
+    let page = 0, total = 0, loaded = 0;
+    let filters = { text:[], cp:"", dmin:null, dmax:null };
+    let currentOffer = null;
+    const MAX_HISTORY = 12;
+
+    // ====== DOM ======
+    const grid = document.getElementById('offersGrid');
+    const resultCount = document.getElementById('resultCount');
+    const statusMsg = document.getElementById('statusMsg');
+    const btnMore = document.getElementById('btnMore');
+    const form = document.getElementById('searchForm');
+    const inputQ = document.getElementById('q');
+    const historyWrap = document.getElementById('history');
+    const clearHistoryBtn = document.getElementById('clearHistory');
+
+    const cvModal = document.getElementById('cvModal');
+    const cvClose = document.getElementById('cvClose');
+    const segHave = document.getElementById('segHave');
+    const segDont = document.getElementById('segDont');
+    const paneHave = document.getElementById('paneHave');
+    const paneDont = document.getElementById('paneDont');
+    const cvEmail = document.getElementById('cvEmail');
+    const cvState = document.getElementById('cvState');
+    const applyBtn = document.getElementById('applyBtn');
+    const goCreateCv = document.getElementById('goCreateCv');
+
+    const toast = document.getElementById('toast');
+    function showToast(msg, ok=true){
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(()=> toast.style.display="none", 2200);
+    }
+
+    // ====== HELPERS ======
+    function esc(s){ return String(s??'').replace(/[&<>\"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;' }[m])); }
+    function fmt(iso){ try{ return new Date(iso).toLocaleDateString('fr-FR'); }catch{ return iso; } }
+    function relTimeFR(iso){
+      try{
+        const rtf = new Intl.RelativeTimeFormat('fr', {numeric:"auto"});
+        const ms = Date.now() - new Date(iso).getTime();
+        const d = Math.round(ms / (24*3600*1000));
+        if (Math.abs(d) >= 1) return rtf.format(-d, 'day');
+        const h = Math.round(ms / (3600*1000));
+        if (Math.abs(h) >= 1) return rtf.format(-h, 'hour');
+        const m = Math.round(ms / (60*1000));
+        return rtf.format(-m, 'minute');
+      }catch{ return ""; }
+    }
+
+    function parseQuery(q){
+      // mots, CP (5 chiffres), dates YYYY-MM-DD
+      const words = [];
+      let cp = "";
+      let dmin = null, dmax = null;
+      (q||"").split(/\s+/).forEach(tok=>{
+        if(/^\d{5}$/.test(tok)) cp = tok;
+        else if(/^\d{4}-\d{2}-\d{2}$/.test(tok)){
+          if(!dmin) dmin = tok; else dmax = tok;
+        }else if(tok.trim()){
+          words.push(tok.trim());
+        }
+      });
+      return { text: words.slice(0,8), cp, dmin, dmax };
+    }
+
+    function buildQuery(){
+      const sp = new URLSearchParams();
+      if(filters.text.length) sp.set("q", filters.text.join(" "));
+      if(filters.cp) sp.set("cp", filters.cp);
+      if(filters.dmin) sp.set("dmin", filters.dmin);
+      if(filters.dmax) sp.set("dmax", filters.dmax);
+      sp.set("page", String(page));
+      sp.set("limit", "20");
+      return sp.toString();
+    }
+
+    function renderHistory(){
+      try{
+        const saved = JSON.parse(localStorage.getItem('jobanim.offers.history')||"[]");
+        historyWrap.innerHTML = saved.map(s=>`<button class="tag" data-q="${esc(s)}" type="button">${esc(s)}</button>`).join("");
+        historyWrap.querySelectorAll('.tag').forEach(b=>{
+          b.addEventListener('click', ()=>{
+            inputQ.value = b.dataset.q || "";
+            filters = parseQuery(inputQ.value);
+            page = 0;
+            fetchPage({append:false, saveHistory:false});
+          });
+        });
+      }catch{ historyWrap.innerHTML = ""; }
+    }
+
+    function addToHistory(q){
+      try{
+        const saved = JSON.parse(localStorage.getItem('jobanim.offers.history')||"[]");
+        const next = [q, ...saved.filter(v=>v!==q)].slice(0, MAX_HISTORY);
+        localStorage.setItem('jobanim.offers.history', JSON.stringify(next));
+        renderHistory();
+      }catch{}
+    }
+
+    clearHistoryBtn.addEventListener('click', ()=>{
+      localStorage.removeItem('jobanim.offers.history');
+      renderHistory();
+    });
+
+    // ====== Rendu d’une offre ======
+    function card(o){
+      const title = esc(o.title||'—');
+      const qty = o.qty>1 ? ` <span class="dim">• ${o.qty} postes</span>` : "";
+      const dd=o.start_date, df=o.end_date;
+      const dates = dd ? (df ? `Du ${fmt(dd)} au ${fmt(df)}` : `À partir du ${fmt(dd)}`) : '';
+      const lieuParts = [o.ville,o.code_postal,o.region,o.pays].filter(Boolean);
+      const lieu = lieuParts.join(' · ');
+      const iti = o["itinérant"] ? ' • itinérant' : '';
+      const type = o.type_accueil || '—';
+      const isSejour = String(type).toLowerCase().includes('séjour') || String(type).toLowerCase().includes('sejour');
+      const depart = isSejour && (o.lieu_depart||"").trim() ? `<div class="kv"><span class="dim">Lieu de départ :</span> ${esc(o.lieu_depart)}</div>` : '';
+      const theme = (o.theme||'').trim();
+      const heb = o.hebergement ? 'Avec hébergement' : '';
+      const salTxt = (o.salaire_txt||"").trim() || (o.salaire_val && o.salaire_period ? `${o.salaire_val} ${o.salaire_currency||'€'} / ${o.salaire_period}` : "");
+
+      // “remontée” premium : utilise premium_top_until si dispo, sinon updated/created
+      const lastUpdateISO = o.premium_top_until || o.updated_at || o.created_at;
+      const updatedTxt = lastUpdateISO ? `Offre actualisée il y a ${relTimeFR(lastUpdateISO)}` : "";
+
+      // IMPORTANT PRODUIT (public) :
+      // - pas de floutage
+      // - logo visible UNIQUEMENT si premium_logo = true
+      // - pas d’affichage direct du bloc “Pour postuler” (on passe par la modale)
+      const logoBlock = (o.premium_logo && (o.logo_url || o.logo_preview))
+        ? `<div class="logo-box"><img alt="Logo" src="${esc(o.logo_url || o.logo_preview)}"></div>` : ``;
+
+      return `
+        <article class="card" aria-label="${title}">
+          ${logoBlock}
+          <div class="pad">
+            <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+              <div class="title">${title}${qty}</div>
+              ${updatedTxt ? `<div class="dim" style="font-size:12px">${esc(updatedTxt)}</div>` : ``}
+            </div>
+
+            ${dates ? `<div class="kv" style="margin-top:6px">${esc(dates)}</div>` : ``}
+            <div class="kv"><span class="dim">Lieu :</span> ${esc(lieu||'—')}</div>
+            <div class="kv">${esc(type)}${iti}</div>
+            ${depart}
+            <div class="kv">${theme?('Thème : '+esc(theme)):""}${theme&&heb?' • ':''}${heb}</div>
+            ${ ((isFinite(o.age_min)&&isFinite(o.age_max)) || (o.specificite||'').trim())
+              ? `<div class="kv">Public : ${isFinite(o.age_min)&&isFinite(o.age_max)?`de ${o.age_min} à ${o.age_max} ans`:''}${(o.specificite||'').trim()?` — ${esc((o.specificite||'').trim())}`:""}</div>`:""}
+            <div class="kv"><span class="dim">Salaire :</span> ${esc(salTxt||'—')}</div>
+
+            <div class="line"></div>
+            <div class="row" style="justify-content:center">
+            <button class="btn success" data-offer-id="${esc(o.id||'')}" onclick="openApply(this)">Je dépose mon CV</button>
+            </div>
+
+          </div>
+        </article>
+      `;
+    }
+
+    function renderList(list, append){
+      if(!Array.isArray(list) || list.length===0){
+        if(!append) grid.innerHTML = `<div class="dim" style="padding:6px">Aucune offre ne correspond à ta recherche.</div>`;
+        btnMore.style.display = "none";
+        return;
+      }
+      const html = list.map(card).join("");
+      if(append) grid.insertAdjacentHTML("beforeend", html);
+      else grid.innerHTML = html;
+    }
+
+    function updateMeta(){
+      resultCount.textContent = `${total} offre${total>1?'s':''}`;
+      statusMsg.textContent = (loaded < total) ? `affichées ${loaded}/${total}` : "";
+      btnMore.style.display = loaded < total ? "" : "none";
+    }
+
+    // ====== FETCH ======
+    async function fetchPage({append}){
+      const qs = buildQuery();
+      const r = await fetch(`/public/offers?${qs}`);
+      if(!r.ok){ showToast("Erreur de chargement des offres", false); return; }
+      const data = await r.json();
+      const items = Array.isArray(data.items)?data.items:[];
+      total = Number(data.total||items.length||0);
+      loaded = append ? (loaded + items.length) : items.length;
+      renderList(items, append);
+      updateMeta();
+    }
+
+    // ====== RECHERCHE UI ======
+    document.getElementById('btnSearch').addEventListener('click', ()=>{
+      filters = parseQuery(inputQ.value);
+      page = 0;
+      fetchPage({append:false});
+      if((inputQ.value||"").trim()) addToHistory(inputQ.value.trim());
+    });
+    inputQ.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter'){
+        filters = parseQuery(inputQ.value);
+        page = 0;
+        fetchPage({append:false});
+        if((inputQ.value||"").trim()) addToHistory(inputQ.value.trim());
+      }
+    });
+
+    // ====== MODALE ======
+    function openModal(){ cvModal.style.display = "flex"; }
+    function closeModal(){ cvModal.style.display = "none"; }
+    cvClose.addEventListener('click', closeModal);
+    cvModal.addEventListener('click', (e)=>{ if(e.target===cvModal) closeModal(); });
+
+    function setSeg(which){
+      const have = which === 'have';
+      segHave.classList.toggle('active', have);
+      segDont.classList.toggle('active', !have);
+      paneHave.style.display = have ? "" : "none";
+      paneDont.style.display = have ? "none" : "";
+      segHave.setAttribute('aria-selected', have ? 'true' : 'false');
+      segDont.setAttribute('aria-selected', have ? 'false' : 'true');
+    }
+    segHave.addEventListener('click', ()=> setSeg('have'));
+    segDont.addEventListener('click', ()=> setSeg('dont'));
+
+    window.openApply = (btn)=>{
+      currentOffer = { id: btn.dataset.offerId || null };
+      setSeg('have');
+      openModal();
+    };
+
+    // Vérifier l’existence du CV
+    async function checkCvExists(email){
+      try{
+        const r = await fetch(`/public/cvs/exists?email=${encodeURIComponent(email)}`);
+        if(!r.ok) return { ok:false, exists:false };
+        return await r.json();
+      }catch{ return { ok:false, exists:false }; }
+    }
+
+    // Postuler (essaie plusieurs routes compatibles)
+    async function postCandidate(offerId, email){
+      const payload = { offer_id: offerId, email };
+      // ordre de tentatives : vers les routes présentes dans ton API
+      const tries = [
+        { url: `/public/apply`,                           method:"POST" },
+        { url: `/public/offers/${encodeURIComponent(offerId)}/apply`,      method:"POST" },
+        { url: `/public/applications`, method:"POST", body: { offer_id: offerId, email } },
+      ];
+      for (const t of tries){
+        try{
+          const body = t.body ? t.body : payload;
+          const r = await fetch(t.url, { method: t.method, headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+          if (r.ok) return true;
+        }catch(e){}
+      }
+      return false;
+    }
+
+    applyBtn.addEventListener('click', async ()=>{
+      const email = cvEmail.value.trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ cvState.textContent = "Email invalide"; return; }
+      cvState.textContent = "Vérification du CV…";
+      const ex = await checkCvExists(email);
+      if(!ex.ok){ cvState.textContent = "Service indisponible pour le moment."; return; }
+      if(!ex.exists){ cvState.innerHTML = `Aucun CV trouvé. <a class="link" href="/public/page-depot-cv.html">Créer mon CV</a>`; return; }
+      if(!currentOffer?.id){ cvState.textContent="Offre inconnue."; return; }
+
+      cvState.textContent = "Envoi de ta candidature…";
+      const ok = await postCandidate(currentOffer.id, email);
+      if(ok){
+        cvState.textContent = "Candidature envoyée ✔";
+        showToast("Candidature envoyée !");
+        setTimeout(closeModal, 600);
+      }else{
+        cvState.textContent = "Échec de l’envoi. Réessaie plus tard.";
+      }
+    });
+
+    btnMore.addEventListener('click', ()=> fetchPage({append:true}));
+
+    (function init(){
+      renderHistory();
+      const sp = new URLSearchParams(location.search);
+      if(sp.has('q')) inputQ.value = sp.get('q') || "";
+      filters = parseQuery(inputQ.value);
+      fetchPage({append:false});
+    })();
+  })();
+  </script>
+  <script>
+async function getVapidPublicKey(){
+  const r = await fetch("/public/push/config"); const j = await r.json();
+  return j.publicKey || "";
+}
+function urlBase64ToUint8Array(b64){
+  const pad = "=".repeat((4 - b64.length % 4) % 4);
+  const base64 = (b64 + pad).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64); const arr = new Uint8Array(raw.length);
+  for (let i=0;i<raw.length;i++) arr[i]=raw.charCodeAt(i); return arr;
+}
+async function ensureSW(){
+  if (!("serviceWorker" in navigator)) return null;
+  const reg = await navigator.serviceWorker.register("/public/sw.js");
+  await navigator.serviceWorker.ready; return reg;
+}
+async function enablePush(email, role){
+  const reg = await ensureSW();
+  if (!reg || !("PushManager" in window)) { alert("Push non supporté."); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") { alert("Permission refusée."); return; }
+  const pub = await getVapidPublicKey(); if (!pub) { alert("Clé VAPID indisponible."); return; }
+  const sub = await reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(pub)
+  });
+  await fetch("/public/push/subscribe", {
+    method:"POST", headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ email, role, subscription: sub })
+  });
+  alert("Notifications activées !");
+}
+function startBadgeStream(email, targetId="badge-notifs"){
+  const ev = new EventSource(`/public/notifications/stream?email=${encodeURIComponent(email)}`);
+  const el = document.getElementById(targetId);
+  ev.onmessage = (e) => { try {
+    const { unread } = JSON.parse(e.data);
+    if (el) el.textContent = unread > 99 ? "99+" : String(unread||0);
+    if ('setAppBadge' in navigator) navigator.setAppBadge(unread||0);
+  } catch{} };
+  ev.onerror = () => { ev.close(); setTimeout(()=>startBadgeStream(email, targetId), 3000); };
+  return ev;
+}
+async function saveCurrentSearch(email, role, kind){ // kind: "offres"|"cvs"
+  const q = new URLSearchParams(location.search).get("q") || "";
+  if (!q) { alert("Pas de critère ? Ajoute ?q=... dans l’URL."); return; }
+  const r = await fetch("/public/search/save", {
+    method:"POST", headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ email, role, q, kind })
+  });
+  const j = await r.json();
+  alert(j.ok ? `Recherche “${q}” sauvegardée.` : "Échec sauvegarde recherche.");
+}
+async function markAllRead(email){
+  await fetch("/public/notifications/read-all", {
+    method:"POST", headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ email })
+  });
+}
+</script>
+<script>
+/* [Offres] Bouton "Suivre cette recherche" — actif si ≥ 1 critère (q≥3 ou autre champ) */
+const NOTIF_ROLE  = "candidat";
+const NOTIF_KIND  = "offres";
+const NOTIF_EMAIL = localStorage.getItem("ja_email") || "";
+
+(function wireSearchFollow(){
+  const btn  = document.getElementById('btnNotif');
+  const form = document.getElementById('simpleSearch');
+  if (!btn || !form) return;
+
+  function hasMinimalCriteria() {
+    const data = new FormData(form);
+    const q = (data.get('q') || '').trim();
+    if (q.length >= 3) return true;
+    for (const [k, v] of data.entries()) {
+      if (k === 'q') continue;
+      if (typeof v === 'string' && v.trim() !== '') return true;
+      if (v === 'on' || v === true) return true; // checkbox cochée
+    }
+    return false;
+  }
+
+  const getQueryParams = () => new URLSearchParams(new FormData(form));
+
+  function setUI(label, disabled) {
+    btn.textContent = label;
+    btn.disabled = !!disabled;
+  }
+
+  async function hasPushSubscription() {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration('/public/');
+      if (!reg) return false;
+      const sub = await reg.pushManager.getSubscription();
+      return !!sub;
+    } catch { return false; }
+  }
+
+  async function updateUI() {
+    if (!hasMinimalCriteria()) { setUI("🔔 Suivre cette recherche", true); return; }
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+      setUI("🔕 Notifications indisponibles", true); return;
+    }
+    if (Notification.permission === "denied") { setUI("🔕 Bloquées", true); return; }
+    if (Notification.permission === "granted") {
+      const sub = await hasPushSubscription();
+      setUI(sub ? "🔔 Suivre : activé" : "🔔 Suivre cette recherche", false);
+      return;
+    }
+    setUI("🔔 Suivre cette recherche", false);
+  }
+
+  btn.addEventListener('click', async () => {
+    if (!hasMinimalCriteria()) return; // garde-fou
+
+    try {
+      if (Notification.permission === "default") {
+        const p = await Notification.requestPermission();
+        if (p !== "granted") { await updateUI(); return; }
+      } else if (Notification.permission === "denied") {
+        await updateUI(); return;
+      }
+
+      let email = NOTIF_EMAIL;
+      if (!email) {
+        email = prompt("Ton email (pour lier l’alerte à ton compte) :") || "";
+        if (!email) return;
+        localStorage.setItem("ja_email", email);
+      }
+
+      // 1) Abonnement push (SW + subscription côté serveur)
+      await enablePush(email, NOTIF_ROLE);
+
+      // 2) Sauvegarde de la recherche courante (tous les critères)
+      const params = getQueryParams();
+      await fetch("/public/search/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, role: NOTIF_ROLE, q: params.toString(), kind: NOTIF_KIND })
+      });
+
+      setUI("🔔 Suivre : activé", false);
+    } catch (e) {
+      console.error(e);
+      setUI("🔔 Suivre cette recherche", false);
+    }
+  });
+
+  form.addEventListener('input', updateUI);
+  form.addEventListener('change', updateUI);
+  updateUI();
+})();
+</script>
+</body>
+</html>

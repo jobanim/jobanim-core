@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <title>Admin — Jobanim</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="dark light"/>
+  <!-- Jimdo Safe Mode: inline CSS only -->
+  <style>
+    :root{--bg:#0b1020;--panel:#0e152b;--line:#1f2a44;--txt:#e6ebf3;--mut:#9aa4b2;--good:#1fbf75;--warn:#ffcc33;--bad:#ff5370}
+    *{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+    .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .mut{color:var(--mut);font-size:14px}
+    input,button,select{background:#0a1328;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px}
+    button{cursor:pointer}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px 0}
+    .tab{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#0a1328;cursor:pointer}
+    .tab.active{outline:2px solid #3d5afe}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#0a1328}
+    .kpi{display:flex;gap:10px;align-items:baseline}
+    .kpi b{font-size:22px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+    .list{display:grid;grid-template-columns:1fr;gap:10px;max-height:60vh;overflow:auto}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+    .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:#333;background:var(--warn)}
+    hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+    @media (max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+    @media (max-width:600px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bar">
+      <div>
+        <h1 style="margin:0">Admin Jobanim</h1>
+        <div class="mut">Modération, stats, monétisation</div>
+      </div>
+      <div class="row">
+        <input id="token" type="password" placeholder="Admin token" style="min-width:280px"/>
+        <button id="saveTok">OK</button>
+        <button id="logout" title="Effacer le token">Logout</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="dash">Tableau de bord</div>
+      <div class="tab" data-tab="offers">Modération Offres</div>
+      <div class="tab" data-tab="cvs">Modération CV</div>
+      <div class="tab" data-tab="tools">Outils</div>
+    </div>
+
+    <div id="dash" class="panel">
+      <div class="grid" id="kpis"></div>
+      <hr/>
+      <h3>Files d’attente</h3>
+      <div class="row">
+        <button id="btnRefresh">Rafraîchir</button>
+      </div>
+      <div id="queues" class="grid"></div>
+    </div>
+
+    <div id="offers" class="panel" style="display:none">
+      <div class="row">
+        <select id="offerStatus">
+          <option value="">— toutes —</option>
+          <option value="pending">En attente</option>
+          <option value="active">Actives</option>
+        </select>
+        <input id="offerEmail" placeholder="email recruteur"/>
+        <input id="offerQ" placeholder="recherche (titre, ville, thème)"/>
+        <button id="offerSearch">Rechercher</button>
+      </div>
+      <div class="list" id="offerList"></div>
+    </div>
+
+    <div id="cvs" class="panel" style="display:none">
+      <div class="row">
+        <select id="cvStatus">
+          <option value="">— tous —</option>
+          <option value="pending">En attente</option>
+        </select>
+        <input id="cvEmail" placeholder="email candidat"/>
+        <input id="cvQ" placeholder="recherche (nom, ville, compétences)"/>
+        <button id="cvSearch">Rechercher</button>
+      </div>
+      <div class="list" id="cvList"></div>
+    </div>
+
+    <div id="tools" class="panel" style="display:none">
+      <div class="row">
+        <a href="/admin/exports/offers.csv" target="_blank"><button>Export offres CSV</button></a>
+        <a href="/admin/exports/cvs.csv" target="_blank"><button>Export CVs CSV</button></a>
+        <a href="/admin/exports/applications.csv" target="_blank"><button>Export candidatures CSV</button></a>
+        <a href="/admin/exports/who_downloaded.csv" target="_blank"><button>Export téléchargements CSV</button></a>
+        <a href="/admin/exports/purchases.csv" target="_blank"><button>Export achats CSV</button></a>
+      </div>
+      <div class="row">
+        <button id="btnSitemap">Rebuild sitemap</button>
+        <button id="btnPurge">Purge cache</button>
+      </div>
+      <div class="row">
+        <input id="pushSegment" placeholder="segment (ex: all / recruiters_inactive_7d)"/>
+        <input id="pushMsg" placeholder="Message push/email"/>
+        <button id="btnPush">Envoyer</button>
+      </div>
+      <hr/>
+      <div class="row">
+        <button id="btnSnap">Télécharger snapshot JSON</button>
+      </div>
+      <pre id="out" class="mut" style="white-space:pre-wrap;"></pre>
+    </div>
+  </div>
+
+  <script>
+    // JS inline (safe mode), pas de librairies
+    const $ = (sel)=>document.querySelector(sel);
+    const tabs = document.querySelectorAll(".tab");
+    tabs.forEach(t=>t.addEventListener("click", ()=>{
+      tabs.forEach(x=>x.classList.remove("active"));
+      t.classList.add("active");
+      const id = t.dataset.tab;
+      ["dash","offers","cvs","tools"].forEach(x=>$("#"+x).style.display = x===id?"block":"none");
+    }));
+
+    // Token
+    const tokInput = $("#token");
+    const saved = localStorage.getItem("ADMIN_TOKEN");
+    if (saved) tokInput.value = saved;
+    $("#saveTok").onclick = ()=>localStorage.setItem("ADMIN_TOKEN", tokInput.value || "");
+    $("#logout").onclick = ()=>{ localStorage.removeItem("ADMIN_TOKEN"); tokInput.value=""; };
+
+    function auth() {
+      const t = localStorage.getItem("ADMIN_TOKEN") || "";
+      return t ? { "Authorization": "Bearer " + t } : {};
+    }
+    function jget(url){
+      return fetch(url,{headers:auth()}).then(r=>r.json());
+    }
+    function jpost(url,body){
+      return fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...auth()},body:JSON.stringify(body||{})}).then(r=>r.json());
+    }
+    function jpatch(url,body){
+      return fetch(url,{method:"PATCH",headers:{"Content-Type":"application/json",...auth()},body:JSON.stringify(body||{})}).then(r=>r.json());
+    }
+
+    // DASH
+    async function loadOverview(){
+      const d = await jget("/admin/overview");
+      const k = d.kpis||{};
+      $("#kpis").innerHTML = `
+        <div class="card kpi"><b>${k.offers_total||0}</b><span class="mut">offres</span></div>
+        <div class="card kpi"><b>${k.offers_pending||0}</b><span class="mut">à valider</span></div>
+        <div class="card kpi"><b>${k.cvs_total||0}</b><span class="mut">CV</span></div>
+        <div class="card kpi"><b>${k.cvs_incomplete||0}</b><span class="mut">CV incomplets</span></div>
+        <div class="card kpi"><b>${k.applicants_7d||0}</b><span class="mut">candidatures (7j)</span></div>
+        <div class="card kpi"><b>${k.downloads_7d||0}</b><span class="mut">téléchargements (7j)</span></div>
+      `;
+      const q = d.queues||{};
+      $("#queues").innerHTML = `
+        <div class="card">
+          <b>Offres à valider</b>
+          <div class="mut">${(q.offers_to_validate||[]).length} éléments</div>
+        </div>
+        <div class="card">
+          <b>CV à revoir</b>
+          <div class="mut">${(q.cvs_to_review||[]).length} éléments</div>
+        </div>
+        <div class="card">
+          <b>Premium expirent bientôt</b>
+          <div class="mut">${(q.expiring_premium||[]).length} éléments</div>
+        </div>
+      `;
+    }
+    $("#btnRefresh").onclick = loadOverview;
+    loadOverview();
+
+    // OFFERS
+    async function loadOffers(){
+      const p = new URLSearchParams();
+      const st = $("#offerStatus").value; if(st) p.set("status", st);
+      const em = $("#offerEmail").value.trim(); if(em) p.set("email", em);
+      const q = $("#offerQ").value.trim(); if(q) p.set("q", q);
+      const d = await jget("/admin/offers?"+p.toString());
+      const L = d.items||[];
+      $("#offerList").innerHTML = L.map(o=>`
+        <div class="card">
+          <div><b>${o.title||"(sans titre)"} — ${o.city||"?"}</b></div>
+          <div class="mut">${o.company||""} · id=${o.id}</div>
+          <div class="row">
+            <span class="pill ${o.active!==false?"":"bad"}">${o.active!==false?"active":"désactivée"}</span>
+            ${o.status==="pending"?'<span class="pill warn">pending</span>':""}
+            ${o.premium_logo?'<span class="pill">premium_logo</span>':""}
+            ${o.premium_apply?'<span class="pill">premium_apply</span>':""}
+            ${o.premium_top_until?`<span class="pill">top jusqu’au ${String(o.premium_top_until).slice(0,10)}</span>`:""}
+          </div>
+          <div class="row">
+            <button data-id="${o.id}" class="btn-validate">Valider</button>
+            <button data-id="${o.id}" class="btn-toggle">${o.active!==false?'Désactiver':'Activer'}</button>
+            <button data-id="${o.id}" class="btn-bump">Bump 48h</button>
+          </div>
+        </div>
+      `).join("");
+      $("#offerList").querySelectorAll(".btn-validate").forEach(b=>b.onclick=async()=>{
+        const id=b.dataset.id; await jpatch("/admin/offers/"+id,{status:"active",active:true}); loadOffers();
+      });
+      $("#offerList").querySelectorAll(".btn-toggle").forEach(b=>b.onclick=async()=>{
+        const id=b.dataset.id; const was=b.textContent.includes("Désactiver");
+        await jpatch("/admin/offers/"+id,{active:!was}); loadOffers();
+      });
+      $("#offerList").querySelectorAll(".btn-bump").forEach(b=>b.onclick=async()=>{
+        const id=b.dataset.id;
+        const until = new Date(Date.now()+48*3600*1000).toISOString();
+        await jpatch("/admin/offers/"+id,{bumped_at:new Date().toISOString(), premium_top_until: until}); loadOffers();
+      });
+    }
+    $("#offerSearch").onclick = loadOffers;
+
+    // CVS
+    async function loadCVs(){
+      const p = new URLSearchParams();
+      const st = $("#cvStatus").value; if(st) p.set("status", st);
+      const em = $("#cvEmail").value.trim(); if(em) p.set("email", em);
+      const q = $("#cvQ").value.trim(); if(q) p.set("q", q);
+      const d = await jget("/admin/cvs?"+p.toString());
+      const L = d.items||[];
+      $("#cvList").innerHTML = L.map(c=>`
+        <div class="card">
+          <div><b>${c.name||"(Sans nom)"} — ${c.city||"?"}</b></div>
+          <div class="mut">${c.email||""} · id=${c.id}</div>
+          <div class="row">
+            <span class="pill ${c.approved!==false?"":"bad"}">${c.approved!==false?"approuvé":"à valider"}</span>
+            ${c.flagged?'<span class="pill warn">signalé</span>':""}
+            ${c.hide_photo?'<span class="pill">photo cachée</span>':""}
+          </div>
+          <div class="row">
+            <button data-id="${c.id}" class="btn-approve">Approuver</button>
+            <button data-id="${c.id}" class="btn-flag">${c.flagged?'Retirer signalement':'Signaler'}</button>
+            <button data-id="${c.id}" class="btn-photo">${c.hide_photo?'Afficher photo':'Masquer photo'}</button>
+          </div>
+        </div>
+      `).join("");
+      $("#cvList").querySelectorAll(".btn-approve").forEach(b=>b.onclick=async()=>{
+        await jpatch("/admin/cvs/"+b.dataset.id,{approved:true}); loadCVs();
+      });
+      $("#cvList").querySelectorAll(".btn-flag").forEach(b=>b.onclick=async()=>{
+        const id=b.dataset.id;
+        // petit toggle naïf : récupère l’état courant du bouton
+        const flagged = b.textContent.includes("Retirer");
+        await jpatch("/admin/cvs/"+id,{flagged:!flagged}); loadCVs();
+      });
+      $("#cvList").querySelectorAll(".btn-photo").forEach(b=>b.onclick=async()=>{
+        const id=b.dataset.id;
+        const hidden = b.textContent.includes("Afficher") ? true : false;
+        await jpatch("/admin/cvs/"+id,{hide_photo:hidden}); loadCVs();
+      });
+    }
+    $("#cvSearch").onclick = loadCVs;
+
+    // OUTILS
+    $("#btnSitemap").onclick = async()=>{ const r=await jpost("/admin/sitemap/rebuild",{}); $("#out").textContent = JSON.stringify(r,null,2); };
+    $("#btnPurge").onclick = async()=>{ const r=await jpost("/admin/cache/purge",{}); $("#out").textContent = JSON.stringify(r,null,2); };
+    $("#btnPush").onclick = async()=>{
+      const r=await jpost("/admin/notifications/push",{segment: $("#pushSegment").value, message: $("#pushMsg").value});
+      $("#out").textContent = JSON.stringify(r,null,2);
+    };
+    $("#btnSnap").onclick = async()=>{
+      const r=await jget("/admin/backups/snapshot");
+      $("#out").textContent = JSON.stringify(r,null,2);
+    };
+  </script>
+</body>
+</html>

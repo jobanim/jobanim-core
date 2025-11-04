@@ -1,0 +1,19 @@
+[
+  {
+    "id": "ofr_demo_1",
+    "recruiter_email": "recruteur@test.fr",
+    "employer_name": "Cap Loisirs",
+    "title": "Animateur·rice BAFA",
+    "ville": "Albi",
+    "code_postal": "81000",
+    "pays": "France",
+    "type_accueil": "ALSH",
+    "start_date": "2025-10-18",
+    "end_date": "2025-11-01",
+    "premium_logo": false,
+    "premium_apply": false,
+    "active": true,
+    "created_at": "2025-10-18T13:15:32.604Z",
+    "updated_at": "2025-10-18T13:15:32.604Z"
+  }
+]

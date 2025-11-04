@@ -1,0 +1,88 @@
+/* === base.css — thème commun Jobanim === */
+:root{
+  /* Couleurs */
+  --bg: #0b0f19;             /* NOIR global */
+  --navy: #0e152b;           /* Bleu nuit pour nav + encarts choisis */
+  --panel: #101626;          /* Panel sombre (bleu nuit doux pour zones navy internes) */
+  --ink:#e5e7eb; --muted:#9aa4b2;
+  --line:#1e2639; --accent:#60a5fa;
+  --ok:#22c55e; --warn:#f59e0b; --err:#ef4444;
+  --pill:#0b1020; --btn:#1f2a44;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font:14px/1.45 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+
+/* Conteneur et entêtes (identiques partout) */
+.wrap{max-width:1200px;margin:0 auto;padding:20px}
+.header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.header h1{margin:0;font-size:18px;font-weight:900}
+.muted{color:var(--muted)} .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* Boutons */
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);
+     background:#1f2a44;color:#e5e7eb;font-weight:800;cursor:pointer}
+.btn.primary{background:#2563eb;border-color:#1d4ed8}
+.btn.success{background:#22c55e;border-color:#16a34a;color:#0b0f19}
+.btn.warn{background:#f59e0b;color:#0b0f19}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+
+/* Bandeau menu (bleu nuit) */
+.site-top{position:fixed;top:0;left:0;right:0;z-index:9999;background:var(--navy);border-bottom:1px solid #1f2a44}
+.site-top .inner{max-width:1200px;margin:0 auto;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.site-top a{text-decoration:none;padding:8px 10px;border-radius:10px;border:1px solid #1f2a44;background:var(--pill);color:#e6ebf3;font-weight:800}
+.site-top a.active{background:#2563eb;border-color:#1d4ed8;color:#0b0f19}
+.spacer-top{height:58px}
+
+/* Panneaux */
+.panel{border:1px solid var(--line);border-radius:12px}
+.panel.black{background:transparent}   /* fond noir (défaut) */
+.panel.navy{background:var(--panel);padding:12px} /* fond bleu nuit pour encarts */
+
+/* Tags/historique */
+.historyHead{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.history{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{padding:6px 8px;border:1px solid var(--line);background:#11172a;color:var(--ink);
+     border-radius:999px;cursor:pointer;font-size:12px;font-weight:800}
+.tag:hover{background:#15203a}
+.link{color:var(--accent);text-decoration:none;cursor:pointer}
+
+/* Searchbar (réactive) */
+.searchbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.searchbar input{flex:1 1 420px;min-width:0;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d1322;color:var(--ink)}
+.searchbar button{flex:0 0 auto;white-space:nowrap}
+.help{font-size:12px;color:var(--muted);margin-top:6px}
+@media (max-width:520px){
+  .searchbar{gap:8px}
+  .searchbar input{flex:1 1 100%}
+  .searchbar button{flex:1 1 calc(50% - 4px);text-align:center}
+}
+@media (max-width:360px){ .searchbar button{flex:1 1 100%} }
+
+/* Grilles (5 colonnes desktop) */
+.grid{display:grid;gap:12px}
+@media (min-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:840px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1180px){.grid{grid-template-columns:repeat(5,1fr)}}
+
+/* Cartes */
+.card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card.black{background:#0c1222}   /* carte sur fond noir (admin, listes internes) */
+.card.navy{background:var(--panel)}/* carte sur fond bleu nuit (CVs & Offres) */
+.pad{padding:10px 12px}.title{font-weight:900}.dim{color:var(--muted)}
+.line{height:1px;background:var(--line);margin:6px 0}
+.kv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:900}
+.badge.new{background:var(--ok);color:#08130b}
+
+/* Visuels (photo/ logo bandeau) */
+.photo,.logo-box{width:100%;background:#0d1322;border-bottom:1px solid var(--line)}
+.photo{aspect-ratio:1/1}
+.logo-box{aspect-ratio:6/1;display:flex;align-items:center;justify-content:center}
+.logo-box img{max-height:70px;max-width:95%;display:block}
+
+/* Toast générique */
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0c1222;border:1px solid var(--line);color:#e5e7eb;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}

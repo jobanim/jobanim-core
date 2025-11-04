@@ -1,0 +1,30 @@
+C:\Users\Christophe Bousquet\Desktop\jobanim-core\node_modules\pg-pool\index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+error: la colonne « email » n'existe pas
+    at C:\Users\Christophe Bousquet\Desktop\jobanim-core\node_modules\pg-pool\index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async ensureOffersSchema (file:///C:/Users/Christophe%20Bousquet/Desktop/jobanim-core/api.js:135:3)
+    at async file:///C:/Users/Christophe%20Bousquet/Desktop/jobanim-core/api.js:137:1 {
+  length: 252,
+  severity: 'ERREUR',
+  code: '42703',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'instruction SQL « create index idx_offers_email_active on offers (email, active) »\n' +
+    'fonction PL/pgSQL inline_code_block, ligne 4 à instruction SQL',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'indexcmds.c',
+  line: '1960',
+  routine: 'ComputeIndexAttrs'
+}
+
+Node.js v22.18.0

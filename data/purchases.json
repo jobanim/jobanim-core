@@ -1,0 +1,16 @@
+[
+  {
+    "id": "p_ed1e4821-3121-4ada-9a71-6d101a961a39",
+    "email": "candidat@test.fr",
+    "product": "WHO_DL",
+    "purchased_at": "2025-10-18T13:15:40.401Z",
+    "expires_at": "2025-11-17T14:15:40.401Z"
+  },
+  {
+    "id": "p_1c77c6b2-d27a-4f6e-b822-8474f525567f",
+    "email": "candidat@test.fr",
+    "product": "WHO_DL",
+    "purchased_at": "2025-10-18T13:17:24.512Z",
+    "expires_at": "2025-11-17T14:17:24.514Z"
+  }
+]
