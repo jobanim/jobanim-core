@@ -364,6 +364,7 @@ function normOffer(o) {
   };
 }
 function normCV(c) {
+  const phone = clamp(c.phone ?? "", 40);
   return {
     id: c.id || uuidv4(),
     email: clamp(c.email, 200),
@@ -375,6 +376,8 @@ function normCV(c) {
     departement: c.departement || c.dept || c.dep || null,
     code_postal: c.code_postal || c.zip || null,
     skills: c.skills ?? "",
+    phone: phone || null,
+    whatsapp_opt_in: !!c.whatsapp_opt_in,
     photo: !!c.photo,
     photo_url: c.photo_url || null,
     pdf_url: c.pdf_url || null,

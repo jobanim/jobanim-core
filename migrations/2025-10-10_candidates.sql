@@ -5,7 +5,9 @@ create extension if not exists pgcrypto;  -- pour gen_random_uuid()
 create table if not exists candidates (
   id uuid primary key default gen_random_uuid(),
   email text not null unique,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  phone text,
+  whatsapp_opt_in boolean default false
 );
 
 -- Ajouts de colonnes (safe si relancé)
@@ -17,6 +19,8 @@ alter table candidates add column if not exists date_naissance date;
 alter table candidates add column if not exists code_postal text;
 alter table candidates add column if not exists ville text;
 alter table candidates add column if not exists pays text;
+alter table candidates add column if not exists phone text;
+alter table candidates add column if not exists whatsapp_opt_in boolean default false;
 alter table candidates add column if not exists activites text[];
 alter table candidates add column if not exists diplomas jsonb default '[]'::jsonb;
 alter table candidates add column if not exists permis_b boolean default false;

@@ -6,6 +6,8 @@
         "ville":  null,
         "pays":  "France",
         "code_postal":  null,
+        "phone":  null,
+        "whatsapp_opt_in":  false,
         "diplomas":  [
 
                      ],
@@ -42,6 +44,8 @@
         "updated_at":  "2025-10-20T10:13:53.173Z",
         "code_postal":  "81000",
         "region":  "Occitanie",
-        "departement":  "81"
+        "departement":  "81",
+        "phone":  null,
+        "whatsapp_opt_in":  false
     }
 ]
