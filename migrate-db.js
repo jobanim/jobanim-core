@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS candidates (
   code_postal         text,
   ville               text,
   pays                text,
+  phone               text,
+  whatsapp_opt_in     boolean DEFAULT false,
   activites           text[],
   diplomas            jsonb,
   permis_b            boolean,
@@ -39,6 +41,9 @@ DELETE FROM candidates a
 USING candidates b
 WHERE a.email = b.email
   AND (a.created_at, a.ctid) < (b.created_at, b.ctid);
+
+ALTER TABLE candidates ADD COLUMN IF NOT EXISTS phone text;
+ALTER TABLE candidates ADD COLUMN IF NOT EXISTS whatsapp_opt_in boolean DEFAULT false;
 
 DO $$
 BEGIN

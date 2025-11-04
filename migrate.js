@@ -4,9 +4,11 @@ const { Pool } = pg;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const sql = `
--- 1️⃣ Ajouter la colonne si elle n'existe pas
+-- 1️⃣ Ajouter les colonnes si elles n'existent pas
 ALTER TABLE candidates
-  ADD COLUMN IF NOT EXISTS poste_recherche TEXT;
+  ADD COLUMN IF NOT EXISTS poste_recherche TEXT,
+  ADD COLUMN IF NOT EXISTS phone TEXT,
+  ADD COLUMN IF NOT EXISTS whatsapp_opt_in BOOLEAN DEFAULT false;
 
 -- 2️⃣ Créer la contrainte de longueur
 DO $$

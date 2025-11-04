@@ -135,11 +135,11 @@ async function main(){
 
   // --- Create 5 CVs with files + photos
   const candData = [
-    { email:"alice.candidate@test", prenom:"Alice", ville:"Toulouse", cp:"31000", diplomas:[{name:"BAFA",status:"complet"}], acts:["Grands jeux","Sciences"], who:false },
-    { email:"bruno.candidate@test", prenom:"Bruno", ville:"Lille", cp:"59000", diplomas:[{name:"BPJEPS",status:"en_cours"}], acts:["Sport"], who:true },
-    { email:"cora.candidate@test", prenom:"Cora", ville:"Nantes", cp:"44000", diplomas:[{name:"CPJEPS",status:"complet"}], acts:["Petite enfance"], who:false },
-    { email:"dany.candidate@test", prenom:"Dany", ville:"Montpellier", cp:"34000", diplomas:[{name:"BAFD",status:"complet"}], acts:["Direction"], who:false },
-    { email:"eva.candidate@test", prenom:"Eva", ville:"Rennes", cp:"35000", diplomas:[{name:"DESJEPS",status:"equivalence"}], acts:["Inclusion"], who:true },
+    { email:"alice.candidate@test", prenom:"Alice", ville:"Toulouse", cp:"31000", phone:"06 11 22 33 44", whatsapp:true, diplomas:[{name:"BAFA",status:"complet"}], acts:["Grands jeux","Sciences"], who:false },
+    { email:"bruno.candidate@test", prenom:"Bruno", ville:"Lille", cp:"59000", phone:"06 22 33 44 55", whatsapp:true, diplomas:[{name:"BPJEPS",status:"en_cours"}], acts:["Sport"], who:true },
+    { email:"cora.candidate@test", prenom:"Cora", ville:"Nantes", cp:"44000", phone:"06 33 44 55 66", whatsapp:false, diplomas:[{name:"CPJEPS",status:"complet"}], acts:["Petite enfance"], who:false },
+    { email:"dany.candidate@test", prenom:"Dany", ville:"Montpellier", cp:"34000", phone:"06 44 55 66 77", whatsapp:true, diplomas:[{name:"BAFD",status:"complet"}], acts:["Direction"], who:false },
+    { email:"eva.candidate@test", prenom:"Eva", ville:"Rennes", cp:"35000", phone:"06 55 66 77 88", whatsapp:true, diplomas:[{name:"DESJEPS",status:"equivalence"}], acts:["Inclusion"], who:true },
   ];
 
   const cvIndex = {};
@@ -161,6 +161,8 @@ async function main(){
       ville: c.ville,
       pays: "France",
       code_postal: c.cp,
+      phone: c.phone,
+      whatsapp_opt_in: !!c.whatsapp,
       diplomas: c.diplomas,
       activites: c.acts,
       permis_b: true,
